@@ -4,6 +4,7 @@ import io.github.vvalotto.softwarelimpio.core.AnalysisReport;
 import io.github.vvalotto.softwarelimpio.core.Severity;
 import io.github.vvalotto.softwarelimpio.core.SourceFiles;
 import io.github.vvalotto.softwarelimpio.core.TextReport;
+import io.github.vvalotto.softwarelimpio.core.cli.BaselineOptions;
 import io.github.vvalotto.softwarelimpio.core.cli.CommonOptions;
 
 import picocli.CommandLine;
@@ -42,6 +43,8 @@ public final class DesignReviewerCommand implements Callable<Integer> {
 
     @Mixin private CommonOptions options;
 
+    @Mixin private BaselineOptions baseline;
+
     /** Punto de entrada. */
     public static void main(String[] args) {
         System.exit(CommonOptions.onTerminal(commandLine()).execute(args));
@@ -58,6 +61,7 @@ public final class DesignReviewerCommand implements Callable<Integer> {
     @Override
     public Integer call() throws IOException {
         options.validate();
+        baseline.validate(options);
         DesignReviewerConfig config =
                 options.loadConfig(DesignReviewerConfig::load, DesignReviewerConfig.defaults());
         DesignReviewer reviewer = new DesignReviewer(config);
@@ -66,11 +70,11 @@ public final class DesignReviewerCommand implements Callable<Integer> {
 
         List<Path> files = SourceFiles.collect(options.targets(), config.excludePatterns());
         AnalysisReport report = reviewer.run(files);
-        if (options.updatesBaseline()) {
-            options.saveBaseline(report);
+        if (baseline.updatesBaseline()) {
+            baseline.save(report, options);
             return CommandLine.ExitCode.OK;
         }
-        AnalysisReport news = options.withoutKnown(report);
+        AnalysisReport news = baseline.withoutKnown(report, options);
         boolean hasCriticals = !news.withSeverity(Severity.CRITICAL).isEmpty();
         boolean blocked = config.blocks() && hasCriticals;
         print(news, blocked);

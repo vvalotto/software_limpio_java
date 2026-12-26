@@ -2,13 +2,13 @@
 
 Control de calidad automatizado para Java en tres niveles: código (CodeGuard), diseño (DesignReviewer) y arquitectura (ArchitectAnalyst). Principios fundamentales y métricas objetivas para evaluar software en la era de la IA. Versión Java de [software_limpio](https://github.com/vvalotto/software_limpio).
 
-> **Estado:** etapa 5 de 7. CodeGuard está completo. DesignReviewer tiene todas sus verificaciones y solo avisa, salvo que el proyecto active el bloqueo. ArchitectAnalyst todavía no analiza código.
+> **Estado:** etapa 6 de 7. Los tres agentes funcionan. Falta publicarlos para que se puedan usar sin compilar este repositorio.
 
 | Agente | Momento | Política |
 | --- | --- | --- |
 | CodeGuard | Pre-commit | Solo advierte |
 | DesignReviewer | Pull request | Avisa; bloquea ante hallazgos críticos si el proyecto lo activa |
-| ArchitectAnalyst | Fin de sprint | Informa tendencias |
+| ArchitectAnalyst | Fin de sprint | Informa métricas y tendencias; nunca bloquea |
 
 ## Cómo compilar
 
@@ -157,6 +157,80 @@ Para desactivar una verificación:
 ```toml
 [designreviewer.checks]
 spotbugs = false
+```
+
+## Cómo usar ArchitectAnalyst
+
+Mide el proyecto entero, así que conviene darle siempre la misma carpeta raíz. Primero hay que compilar y correr las pruebas del proyecto a analizar. Después, desde su carpeta:
+
+```bash
+java -jar ruta/a/architectanalyst.jar . --sprint-id sprint-12                # reporte de texto
+java -jar ruta/a/architectanalyst.jar . --sprint-id sprint-12 --format json  # reporte JSON
+```
+
+El JAR queda en `architectanalyst/target/architectanalyst.jar`.
+
+| Verificación | Qué mide | Gravedad |
+| --- | --- | --- |
+| `dependency_cycles` | Paquetes que dependen unos de otros en círculo | Crítico |
+| `layer_violations` | Clases que usan una capa prohibida para la suya. Solo si se declaran las capas | Crítico |
+| `distance` | D: distancia al equilibrio entre abstracción y estabilidad | Aviso, o crítico si pasa el segundo límite |
+| `instability` | I: parte de las relaciones de un paquete que son hacia afuera | Aviso |
+| `relational_cohesion` | H: relaciones entre los tipos de un paquete | Aviso |
+| `god_package` | Paquetes con demasiados tipos o de los que dependen demasiados otros | Aviso |
+| `coverage` | Líneas cubiertas por las pruebas, según el reporte XML de JaCoCo | Aviso |
+| `coupling` | Ca y Ce: paquetes que usan a cada uno y paquetes que usa | Informa |
+| `abstractness` | A: parte de los tipos que son interfaces o clases abstractas | Informa |
+
+Mide las clases compiladas de `target/classes` o `build/classes/java/main`. Dos límites para interpretar los valores: el bytecode no conserva el uso de constantes, y la distancia castiga a los paquetes con muchas clases de datos aunque casi no cambien.
+
+### Tendencias
+
+Cada corrida completa se guarda en `.quality_control/architecture.jsonl`, junto a `softwarelimpio.toml` o, si no existe, en la carpeta actual, y la siguiente informa qué mejoró y qué empeoró. Conviene subir ese archivo al repositorio, para que todo el equipo compare contra lo mismo.
+
+- Con `--sprint-id` compara con la última corrida de otro sprint, aunque repitas el análisis varias veces. Sin él, con la última corrida.
+- Solo compara corridas hechas sobre las mismas rutas.
+- Ca, Ce y A no tienen límite: el reporte JSON dice si cambiaron, pero no si es mejor o peor.
+- Si el reporte de cobertura falta o es anterior a la última compilación, avisa y no guarda ningún valor.
+
+| Código | Significado |
+| --- | --- |
+| 0 | El análisis se completó, haya o no hallazgos |
+| 2 | Los argumentos, la configuración o el historial no son válidos |
+| 3 | El análisis quedó incompleto, por ejemplo porque falta compilar, y no se guardó |
+
+### Configuración
+
+Estos son los valores por defecto:
+
+```toml
+[architectanalyst]
+max_instability = 0.8
+max_distance_warning = 0.3
+max_distance_critical = 0.5
+min_relational_cohesion = 1.5
+max_package_classes = 20
+max_package_ca = 10
+min_coverage = 80
+history_path = ".quality_control/architecture.jsonl"
+exclude_patterns = ["src/test", "target", "build", ".git", "generated-sources"]
+```
+
+Lo que sigue es opcional:
+
+```toml
+[architectanalyst]
+coverage_report_path = "informes/target/site/jacoco-aggregate/jacoco.xml"  # si no está en cada módulo
+
+# Cada capa y las capas de las que puede depender. El nombre es una parte del nombre del paquete.
+[architectanalyst.layers]
+dominio = []
+aplicacion = ["dominio"]
+infraestructura = ["aplicacion", "dominio"]
+
+# Paquetes terminales: avisa si otros dependen de ellos, y no si son inestables.
+[architectanalyst.layer_roles]
+cli = "leaf"
 ```
 
 ## Estructura
