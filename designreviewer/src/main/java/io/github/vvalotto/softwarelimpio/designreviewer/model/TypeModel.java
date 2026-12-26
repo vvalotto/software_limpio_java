@@ -58,6 +58,11 @@ public record TypeModel(
         return Stream.concat(constructors.stream(), methods.stream()).toList();
     }
 
+    /** Nombre de un método con el de su tipo, para los mensajes. */
+    public String nameOf(MethodModel method) {
+        return simpleName + "." + method.name();
+    }
+
     /** Paquete seguido de un punto, o vacío si no tiene. */
     String packagePrefix() {
         return name.substring(0, name.lastIndexOf('.') + 1);

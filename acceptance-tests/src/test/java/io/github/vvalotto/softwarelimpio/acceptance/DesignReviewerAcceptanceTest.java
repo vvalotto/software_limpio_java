@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.vvalotto.softwarelimpio.core.AnalysisReport;
+import io.github.vvalotto.softwarelimpio.core.Severity;
 import io.github.vvalotto.softwarelimpio.core.SourceFiles;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignReviewer;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignReviewerConfig;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** DesignReviewer contra los defectos conocidos del proyecto de ejemplo. */
 class DesignReviewerAcceptanceTest {
@@ -64,5 +66,22 @@ class DesignReviewerAcceptanceTest {
                 report.findings().stream()
                         .map(finding -> finding.check() + " en " + finding.file().getFileName())
                         .collect(Collectors.toSet()));
+    }
+
+    @Test
+    @DisplayName("El código del propio proyecto no tiene hallazgos críticos")
+    void theProjectHasNoCriticalFindings() throws IOException {
+        DesignReviewerConfig config = DesignReviewerConfig.defaults();
+        List<Path> modules =
+                Stream.of("core", "codeguard", "designreviewer", "architectanalyst")
+                        .map(module -> Path.of("..", module))
+                        .toList();
+
+        AnalysisReport report =
+                new DesignReviewer(config)
+                        .run(SourceFiles.collect(modules, config.excludePatterns()));
+
+        assertTrue(report.isComplete(), () -> report.failures().toString());
+        assertEquals(List.of(), report.withSeverity(Severity.CRITICAL));
     }
 }

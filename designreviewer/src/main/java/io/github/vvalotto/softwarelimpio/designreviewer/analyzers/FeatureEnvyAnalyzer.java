@@ -71,7 +71,7 @@ public final class FeatureEnvyAnalyzer implements DesignAnalyzer {
                 .say(
                         "'%s' usa %d veces lo de '%s' y %d lo propio."
                                 .formatted(
-                                        Names.of(type, method),
+                                        type.nameOf(method),
                                         parameter.uses(),
                                         parameter.name(),
                                         own));
