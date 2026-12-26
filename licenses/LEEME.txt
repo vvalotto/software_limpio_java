@@ -1,0 +1,20 @@
+Software Limpio para Java se distribuye con la licencia MIT (archivo LICENSE).
+
+Sus ejecutables incluyen bibliotecas de terceros, sin modificar, cada una con su
+propia licencia. META-INF/THIRD-PARTY.txt, dentro de cada ejecutable, las lista.
+AVISOS.txt reúne los avisos de copyright de las que usan BSD o MIT.
+
+Estas tienen condiciones particulares:
+
+- Checkstyle, en codeguard.jar. LGPL 2.1 o posterior.
+  https://github.com/checkstyle/checkstyle
+- SpotBugs, en designreviewer.jar. LGPL 2.1.
+  https://github.com/spotbugs/spotbugs
+- Find Security Bugs, en designreviewer.jar como plugins/findsecbugs-plugin.jar.
+  LGPL. No aparece en THIRD-PARTY.txt porque viaja como un JAR aparte.
+  https://github.com/find-sec-bugs/find-sec-bugs
+- Saxon-HE, en codeguard.jar y designreviewer.jar. MPL 2.0.
+  https://github.com/Saxonica/Saxon-HE
+
+Para usar una versión modificada de alguna, cambiala en el pom.xml de este
+proyecto y volvé a compilarlo: https://github.com/vvalotto/software_limpio_java
