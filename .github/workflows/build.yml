@@ -23,3 +23,5 @@ jobs:
         run: ./mvnw --batch-mode --no-transfer-progress verify
       - name: Compilar el proyecto de ejemplo
         run: ./mvnw --batch-mode --no-transfer-progress -f examples/sample-project/pom.xml verify
+      - name: Ejecutar CodeGuard sobre el proyecto de ejemplo
+        run: java -jar codeguard/target/codeguard.jar --analysis-type full examples/sample-project/src/main

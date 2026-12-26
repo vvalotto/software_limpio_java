@@ -1,0 +1,66 @@
+package io.github.vvalotto.softwarelimpio.core;
+
+import java.io.IOException;
+import java.nio.file.FileSystems;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.PathMatcher;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+/** Busca los archivos Java a analizar. */
+public final class SourceFiles {
+
+    private SourceFiles() {}
+
+    /**
+     * Devuelve los archivos {@code .java} de los destinos, sin repetidos y ordenados.
+     *
+     * <p>Cada patrón de exclusión se compara con cualquier tramo de la ruta relativa al destino:
+     * {@code target} excluye esa carpeta a cualquier profundidad y {@code src/test}, ese par.
+     */
+    public static List<Path> collect(Collection<Path> targets, Collection<String> excludePatterns)
+            throws IOException {
+        List<PathMatcher> excluded =
+                excludePatterns.stream()
+                        .map(pattern ->
+                                FileSystems.getDefault()
+                                        .getPathMatcher(
+                                                "glob:{" + pattern + ",**/" + pattern + "}"))
+                        .toList();
+        Set<Path> files = new TreeSet<>();
+        for (Path target : targets) {
+            Files.walkFileTree(
+                    target,
+                    new SimpleFileVisitor<>() {
+                        @Override
+                        public FileVisitResult preVisitDirectory(
+                                Path dir, BasicFileAttributes attributes) {
+                            return isExcluded(dir)
+                                    ? FileVisitResult.SKIP_SUBTREE
+                                    : FileVisitResult.CONTINUE;
+                        }
+
+                        @Override
+                        public FileVisitResult visitFile(
+                                Path file, BasicFileAttributes attributes) {
+                            if (file.toString().endsWith(".java") && !isExcluded(file)) {
+                                files.add(file.normalize());
+                            }
+                            return FileVisitResult.CONTINUE;
+                        }
+
+                        private boolean isExcluded(Path path) {
+                            Path relative = target.relativize(path);
+                            return excluded.stream().anyMatch(matcher -> matcher.matches(relative));
+                        }
+                    });
+        }
+        return List.copyOf(files);
+    }
+}
