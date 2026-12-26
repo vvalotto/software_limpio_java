@@ -2,12 +2,12 @@
 
 Control de calidad automatizado para Java en tres niveles: código (CodeGuard), diseño (DesignReviewer) y arquitectura (ArchitectAnalyst). Principios fundamentales y métricas objetivas para evaluar software en la era de la IA. Versión Java de [software_limpio](https://github.com/vvalotto/software_limpio).
 
-> **Estado:** etapa 4 de 7. CodeGuard está completo. DesignReviewer tiene todas sus verificaciones, en modo aviso. ArchitectAnalyst todavía no analiza código.
+> **Estado:** etapa 5 de 7. CodeGuard está completo. DesignReviewer tiene todas sus verificaciones y solo avisa, salvo que el proyecto active el bloqueo. ArchitectAnalyst todavía no analiza código.
 
 | Agente | Momento | Política |
 | --- | --- | --- |
 | CodeGuard | Pre-commit | Solo advierte |
-| DesignReviewer | Pull request | Bloquea ante hallazgos críticos, una vez calibrado |
+| DesignReviewer | Pull request | Avisa; bloquea ante hallazgos críticos si el proyecto lo activa |
 | ArchitectAnalyst | Fin de sprint | Informa tendencias |
 
 ## Cómo compilar
@@ -108,13 +108,25 @@ java -jar designreviewer/target/designreviewer.jar src/main/java --format json  
 
 El reporte termina con el SOLID Scorecard, que cuenta los hallazgos por principio, y con el esfuerzo estimado. Ninguna verificación mide el principio abierto/cerrado (OCP), y el reporte lo aclara.
 
-Por ahora ningún hallazgo bloquea. Los límites se eligieron midiendo tres proyectos Java abiertos ([decisión 0009](docs/decisiones/0009-limites-para-java.md)).
+Por defecto ningún hallazgo bloquea. Para que el comando falle cuando haya críticos que no estén en la línea de base:
+
+```toml
+[designreviewer]
+block = true
+```
+
+Antes de activarlo conviene revisar los críticos que ya existen. Los que se acepten se guardan con `--update-baseline`. Los límites se eligieron midiendo tres proyectos Java abiertos ([decisión 0009](docs/decisiones/0009-limites-para-java.md)), pero falta comprobarlos con una aplicación de negocio.
 
 Conviene pasarle siempre todo el código fuente y no solo los archivos cambiados: varias verificaciones comparan clases entre sí.
 
 `spotbugs` es la única que necesita las clases compiladas, y las busca en `target/classes` o en `build/classes/java/main`. No recibe las bibliotecas del proyecto, así que puede perder precisión en el código que las usa. Sus mensajes están en inglés.
 
-DesignReviewer termina con código 0 aunque haya hallazgos, con 2 si los argumentos o la configuración no son válidos y con 3 si el análisis quedó incompleto. Queda incompleto si no pudo leer algún archivo o si falta compilar.
+| Código | Significado |
+| --- | --- |
+| 0 | El análisis se completó y nada bloquea |
+| 1 | Hay críticos nuevos y el bloqueo está activado |
+| 2 | Los argumentos o la configuración no son válidos |
+| 3 | El análisis quedó incompleto: no pudo leer algún archivo o falta compilar. Sale así aunque el bloqueo esté apagado |
 
 La línea de base funciona igual que en CodeGuard y se guarda en `designreviewer-baseline.json`. La configuración va en el mismo `softwarelimpio.toml`. Estos son los valores por defecto:
 

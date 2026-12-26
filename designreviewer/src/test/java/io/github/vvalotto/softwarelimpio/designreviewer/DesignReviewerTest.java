@@ -366,7 +366,7 @@ class DesignReviewerTest {
                 .availableChecks()
                 .forEach(id -> others.put(id, id.equals(check)));
         DesignReviewerConfig config =
-                new DesignReviewerConfig(Map.of(), List.of(), others, Set.of());
+                new DesignReviewerConfig(false, Map.of(), List.of(), others, Set.of());
         AnalysisReport report =
                 new DesignReviewer(config).run(SourceFiles.collect(List.of(root), List.of()));
         assertEquals(List.of(check), report.checksRun());

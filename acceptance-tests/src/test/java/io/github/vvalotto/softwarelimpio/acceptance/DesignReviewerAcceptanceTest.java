@@ -42,6 +42,7 @@ class DesignReviewerAcceptanceTest {
         // SpotBugs necesita el ejemplo compilado; tiene su propia prueba.
         DesignReviewerConfig config =
                 new DesignReviewerConfig(
+                        false,
                         DesignReviewerConfig.load(
                                         ExpectedDefectsCatalogTest.SAMPLE.resolve(
                                                 "softwarelimpio.toml"))

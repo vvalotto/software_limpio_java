@@ -92,6 +92,38 @@ class DesignReviewerCommandTest {
     }
 
     @Test
+    void blockingIsOptionalAndOnlyForNewCriticals() throws IOException {
+        write("A.java", "class A { B b; }");
+        write("B.java", "class B { A a; }");
+        write("softwarelimpio.toml", SOURCE_ONLY);
+        assertEquals(0, execute(root.toString()));
+        assertTrue(out.toString().contains("Modo aviso"));
+
+        write("softwarelimpio.toml", "[designreviewer]\nblock = true\n" + SOURCE_ONLY);
+        assertEquals(1, execute(root.toString()));
+        assertTrue(out.toString().contains("BLOQUEADO"));
+
+        write("Roto.java", "class Roto {{{");
+        assertEquals(3, execute(root.toString()));
+        Files.delete(root.resolve("Roto.java"));
+
+        assertEquals(0, execute("--update-baseline", root.toString()));
+        assertEquals(0, execute(root.toString()));
+    }
+
+    @Test
+    void jsonSaysWhetherItBlocks() throws IOException {
+        write("A.java", "class A { B b; }");
+        write("B.java", "class B { A a; }");
+        write("softwarelimpio.toml", "[designreviewer]\nblock = true\n" + SOURCE_ONLY);
+
+        assertEquals(1, execute("--format", "json", root.toString()));
+
+        JsonNode json = new ObjectMapper().readTree(out.toString());
+        assertEquals(true, json.at("/summary/should_block").asBoolean());
+    }
+
+    @Test
     void theScorecardGroupsFindingsByPrinciple() throws IOException {
         write("softwarelimpio.toml", SOURCE_ONLY);
         write(

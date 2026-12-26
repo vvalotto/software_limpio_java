@@ -34,6 +34,11 @@ public final class ConfigSection {
         return read(key, defaultValue, value -> toPositiveInt(key, value));
     }
 
+    /** Verdadero o falso. */
+    public boolean flag(String key, boolean defaultValue) {
+        return read(key, defaultValue, value -> toFlag(key, value));
+    }
+
     /** Lista de textos. */
     public List<String> strings(String key, List<String> defaultValue) {
         return read(key, defaultValue, value -> toStrings(key, value));
@@ -64,6 +69,13 @@ public final class ConfigSection {
         return value.intValue();
     }
 
+    private boolean toFlag(String key, JsonNode value) {
+        if (!value.isBoolean()) {
+            throw invalid(key, "true o false", value);
+        }
+        return value.booleanValue();
+    }
+
     private List<String> toStrings(String key, JsonNode value) {
         if (!value.isArray() || !value.valueStream().allMatch(JsonNode::isTextual)) {
             throw invalid(key, "una lista de textos", value);
@@ -77,10 +89,7 @@ public final class ConfigSection {
         }
         Map<String, Boolean> checks = new HashMap<>();
         for (Map.Entry<String, JsonNode> check : value.properties()) {
-            if (!check.getValue().isBoolean()) {
-                throw invalid("checks." + check.getKey(), "true o false", check.getValue());
-            }
-            checks.put(check.getKey(), check.getValue().booleanValue());
+            checks.put(check.getKey(), toFlag("checks." + check.getKey(), check.getValue()));
         }
         return checks;
     }
