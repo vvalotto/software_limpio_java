@@ -1,0 +1,16 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.ejemplo</groupId>
+    <artifactId>varios-modulos</artifactId>
+    <version>1</version>
+  </parent>
+  <artifactId>aplicacion</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>com.ejemplo</groupId>
+      <artifactId>dominio</artifactId>
+      <version>1</version>
+    </dependency>
+  </dependencies>
+</project>

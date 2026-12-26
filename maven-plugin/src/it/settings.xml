@@ -1,0 +1,29 @@
+<settings>
+  <!-- Toma del repositorio de quien compila lo que ya descargó. -->
+  <profiles>
+    <profile>
+      <id>de-quien-compila</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <repositories>
+        <repository>
+          <id>de-quien-compila</id>
+          <url>@localRepositoryUrl@</url>
+          <snapshots>
+            <enabled>true</enabled>
+          </snapshots>
+        </repository>
+      </repositories>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>de-quien-compila</id>
+          <url>@localRepositoryUrl@</url>
+          <snapshots>
+            <enabled>true</enabled>
+          </snapshots>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+</settings>

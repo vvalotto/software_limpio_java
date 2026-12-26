@@ -16,5 +16,6 @@
 | [0012](0012-historial-en-texto.md) | El historial es un archivo de texto y las tendencias tienen sentido |
 | [0013](0013-limites-de-arquitectura.md) | Límites de ArchitectAnalyst para Java |
 | [0014](0014-versiones-en-github.md) | Las versiones se publican en GitHub |
+| [0015](0015-plugin-de-maven.md) | El plugin de Maven ejecuta los agentes una vez por proyecto |
 
 Cada decisión nueva se agrega en un archivo numerado con cuatro partes: fecha y estado, contexto, decisión y consecuencias.
