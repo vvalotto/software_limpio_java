@@ -1,0 +1,35 @@
+agente;verificacion;archivo;simbolo;motivo
+codeguard;style;src/main/java/com/ejemplo/clinica/codigo/EstiloDescuidado.java;Calcular_Total;Nombre fuera de convención, tabulaciones mezcladas y bloques sin llaves.
+codeguard;complexity;src/main/java/com/ejemplo/clinica/codigo/ClasificadorDeEdad.java;clasificar;Complejidad ciclomática 12, por encima del máximo de 10.
+codeguard;imports;src/main/java/com/ejemplo/clinica/codigo/CodigoMuerto.java;import java.util.List;Import sin uso.
+codeguard;dead_code;src/main/java/com/ejemplo/clinica/codigo/CodigoMuerto.java;abreviar;Método privado que nadie llama.
+codeguard;general_rules;src/main/java/com/ejemplo/clinica/codigo/ErrorSilenciado.java;catch (NumberFormatException e);Bloque catch vacío: el error se pierde.
+codeguard;security;src/main/java/com/ejemplo/clinica/codigo/ClaveEnElCodigo.java;SecretKeySpec("clave-de-ejemplo";Clave de cifrado escrita en el código.
+codeguard;cognitive_complexity;src/main/java/com/ejemplo/clinica/codigo/LogicaAnidada.java;contarLibres;Cinco niveles de anidamiento: difícil de seguir aunque la complejidad ciclomática sea baja.
+codeguard;spelling;src/main/java/com/ejemplo/clinica/codigo/ErrorDeOrtografia.java;recieve;Falta de ortografía en un comentario en inglés: "recieve" por "receive".
+codeguard;javadoc;src/main/java/com/ejemplo/clinica/codigo/SinDocumentar.java;class SinDocumentar;Clase y métodos públicos sin Javadoc.
+designreviewer;wmc;src/main/java/com/ejemplo/clinica/diseno/CalculadoraDeAranceles.java;class CalculadoraDeAranceles;Los cinco métodos suman una complejidad de 25, por encima de 20.
+designreviewer;god_object;src/main/java/com/ejemplo/clinica/diseno/AdministradorDeTodo.java;class AdministradorDeTodo;21 métodos públicos de responsabilidades distintas, por encima de 20.
+designreviewer;long_method;src/main/java/com/ejemplo/clinica/diseno/InformeExtenso.java;armar;Método de más de 20 líneas.
+designreviewer;long_parameter_list;src/main/java/com/ejemplo/clinica/diseno/AltaDePaciente.java;registrar;Seis parámetros, por encima de cinco.
+designreviewer;dit;src/main/java/com/ejemplo/clinica/diseno/TomografoEspectral.java;class TomografoEspectral;Seis ancestros propios, por encima de cinco.
+designreviewer;feature_envy;src/main/java/com/ejemplo/clinica/diseno/CalculadoraDeDosis.java;calcular;Usa cuatro veces los datos del paciente y una sola vez los propios.
+designreviewer;data_clumps;src/main/java/com/ejemplo/clinica/diseno/AgendaDeSalas.java;int sala, long inicio, boolean urgente;El mismo trío de parámetros se repite en dos métodos: falta un tipo que lo represente.
+designreviewer;primitive_obsession;src/main/java/com/ejemplo/clinica/diseno/BuscadorDePacientes.java;String nombre, String documento, String telefono;Tres parámetros del mismo tipo básico: se pueden intercambiar por error.
+designreviewer;refused_bequest;src/main/java/com/ejemplo/clinica/diseno/ImpresoraDeshabilitada.java;class ImpresoraDeshabilitada;Rechaza el contrato heredado: no puede reemplazar a Impresora (LSP).
+designreviewer;fat_interface;src/main/java/com/ejemplo/clinica/diseno/PersonalDeSalud.java;interface PersonalDeSalud;Seis métodos abstractos, por encima de cinco: ningún rol los necesita todos (ISP).
+designreviewer;concrete_dependency;src/main/java/com/ejemplo/clinica/diseno/ServicioDeTurnos.java;new Impresora();Crea sus tres colaboradores en el constructor en lugar de recibirlos (DIP).
+designreviewer;cbo;src/main/java/com/ejemplo/clinica/diseno/CentroDeControl.java;class CentroDeControl;Depende de siete clases del proyecto, por encima de cinco.
+designreviewer;fan_out;src/main/java/com/ejemplo/clinica/diseno/ExportadorUniversal.java;class ExportadorUniversal;Importa clases de nueve paquetes, por encima de siete.
+designreviewer;circular_dependencies;src/main/java/com/ejemplo/clinica/diseno/Medico.java;Consultorio consultorio;Medico y Consultorio dependen uno del otro. Están en el mismo paquete, así que no hay import que lo delate.
+designreviewer;lcom;src/main/java/com/ejemplo/clinica/diseno/CajaYTermometro.java;class CajaYTermometro;Dos grupos de métodos que no comparten ningún campo (LCOM4 = 2).
+designreviewer;law_of_demeter;src/main/java/com/ejemplo/clinica/diseno/EtiquetaDeEnvio.java;paciente.direccion().ciudad().nombre();Recorre la estructura interna del paciente para llegar a un dato.
+architectanalyst;layer_violations;src/main/java/com/ejemplo/clinica/arquitectura/dominio/Turno.java;import com.ejemplo.clinica.arquitectura.infraestructura.BaseDeDatos;El dominio depende de la infraestructura, al revés de lo que declara la configuración.
+architectanalyst;dependency_cycles;src/main/java/com/ejemplo/clinica/arquitectura/facturacion/Factura.java;import com.ejemplo.clinica.arquitectura.agenda.Reserva;Ciclo entre los paquetes agenda y facturacion.
+architectanalyst;distance;src/main/java/com/ejemplo/clinica/arquitectura/comun/Texto.java;class Texto;Paquete comun: concreto y muy usado (A = 0, I = 0, D = 1). Cambiarlo afecta a todos.
+architectanalyst;coupling;src/main/java/com/ejemplo/clinica/arquitectura/comun/Texto.java;class Texto;Métrica informativa: el paquete comun tiene Ca = 4 y Ce = 0.
+architectanalyst;abstractness;src/main/java/com/ejemplo/clinica/arquitectura/contratos/Notificador.java;interface Notificador;Métrica informativa: el paquete contratos es totalmente abstracto (A = 1).
+architectanalyst;instability;src/main/java/com/ejemplo/clinica/arquitectura/aplicacion/AplicacionClinica.java;class AplicacionClinica;Paquete aplicacion: solo tiene dependencias salientes (I = 1), por encima de 0,8.
+architectanalyst;relational_cohesion;src/main/java/com/ejemplo/clinica/arquitectura/varios/Moneda.java;class Moneda;Paquete varios: tres clases que no se usan entre sí (H = 0,33), por debajo de 1,5.
+architectanalyst;god_package;src/main/java/com/ejemplo/clinica/arquitectura/catalogo/Hemograma.java;record Hemograma;Paquete catalogo: 21 tipos, por encima de 20.
+architectanalyst;coverage;src/test/java/com/ejemplo/clinica/codigo/ClasificadorDeEdadTest.java;class ClasificadorDeEdadTest;Es la única prueba del proyecto: la cobertura queda muy por debajo del 80 %.

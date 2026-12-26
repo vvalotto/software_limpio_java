@@ -1,0 +1,5 @@
+# Reglas de capas del ejemplo: cada capa y las capas de las que puede depender.
+[architectanalyst.layers]
+dominio = []
+aplicacion = ["dominio"]
+infraestructura = ["aplicacion", "dominio"]
