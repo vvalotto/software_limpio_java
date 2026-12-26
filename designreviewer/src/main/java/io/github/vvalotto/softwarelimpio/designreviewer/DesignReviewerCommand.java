@@ -23,15 +23,19 @@ import java.util.concurrent.Callable;
         mixinStandardHelpOptions = true,
         version = "DesignReviewer para Java 0.1.0",
         description =
-                "Revisa el diseño de código Java. Por ahora solo avisa: el bloqueo se activa cuando"
-                        + " los límites estén calibrados.",
+                "Revisa el diseño de código Java. Solo avisa, salvo que la configuración active el"
+                        + " bloqueo con block = true.",
         exitCodeListHeading = "%nCódigos de salida:%n",
         exitCodeList = {
-            "0:El análisis se completó, haya o no hallazgos.",
+            "0:El análisis se completó y nada bloquea.",
+            "1:Hay hallazgos críticos y el bloqueo está activado.",
             "2:Los argumentos o la configuración no son válidos.",
             "3:El análisis quedó incompleto: el resultado no alcanza para aprobar."
         })
 public final class DesignReviewerCommand implements Callable<Integer> {
+
+    /** Código de salida cuando hay críticos y el bloqueo está activado. */
+    static final int BLOCKED = 1;
 
     /** Código de salida de un análisis que no pudo revisar todo. */
     static final int INCOMPLETE = 3;
@@ -66,19 +70,27 @@ public final class DesignReviewerCommand implements Callable<Integer> {
             options.saveBaseline(report);
             return CommandLine.ExitCode.OK;
         }
-        print(options.withoutKnown(report));
-        return report.isComplete() ? CommandLine.ExitCode.OK : INCOMPLETE;
+        AnalysisReport news = options.withoutKnown(report);
+        boolean hasCriticals = !news.withSeverity(Severity.CRITICAL).isEmpty();
+        boolean blocked = config.blocks() && hasCriticals;
+        print(news, blocked);
+        if (!report.isComplete()) {
+            return INCOMPLETE;
+        }
+        return blocked ? BLOCKED : CommandLine.ExitCode.OK;
     }
 
-    private void print(AnalysisReport report) {
+    private void print(AnalysisReport report, boolean blocked) {
         PrintWriter out = options.out();
         if (options.isJson()) {
-            out.println(DesignJson.render(report, LocalDateTime.now()));
+            out.println(DesignJson.render(report, blocked, LocalDateTime.now()));
         } else {
             out.print(TextReport.render("DesignReviewer", report));
             out.print(DesignSummary.render(report));
-            if (!report.withSeverity(Severity.CRITICAL).isEmpty()) {
-                out.println("Modo aviso: los hallazgos críticos todavía no bloquean.");
+            if (blocked) {
+                out.println("BLOQUEADO: hay hallazgos críticos nuevos.");
+            } else if (!report.withSeverity(Severity.CRITICAL).isEmpty()) {
+                out.println("Modo aviso: los hallazgos críticos no bloquean.");
             }
         }
         out.flush();

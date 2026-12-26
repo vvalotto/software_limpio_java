@@ -1,7 +1,7 @@
 # 0003. No bloquear pull requests hasta calibrar
 
 - **Fecha:** 2026-12-26
-- **Estado:** Aceptada
+- **Estado:** Aceptada. Ajustada por la [0010](0010-bloqueo-opcional.md)
 
 ## Contexto
 

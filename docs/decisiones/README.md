@@ -11,5 +11,6 @@
 | [0007](0007-modelo-propio-del-codigo.md) | DesignReviewer trabaja sobre un modelo propio del código |
 | [0008](0008-spotbugs-en-designreviewer.md) | SpotBugs corre dentro de DesignReviewer y exige el proyecto compilado |
 | [0009](0009-limites-para-java.md) | Límites de DesignReviewer para Java |
+| [0010](0010-bloqueo-opcional.md) | El bloqueo es opcional y está apagado |
 
 Cada decisión nueva se agrega en un archivo numerado con cuatro partes: fecha y estado, contexto, decisión y consecuencias.

@@ -21,7 +21,8 @@ import java.util.stream.Collectors;
  * Reporte JSON con la misma estructura que la versión Python.
  *
  * <p>Agrega {@code line} en cada resultado, {@code summary.complete}, {@code summary.known_issues}
- * y {@code failures}. Mientras el bloqueo esté apagado, {@code summary.should_block} es falso.
+ * y {@code failures}. {@code summary.should_block} solo puede ser verdadero si el proyecto activó
+ * el bloqueo.
  */
 final class DesignJson {
 
@@ -30,10 +31,10 @@ final class DesignJson {
 
     private DesignJson() {}
 
-    static String render(AnalysisReport report, LocalDateTime timestamp) {
+    static String render(AnalysisReport report, boolean blocked, LocalDateTime timestamp) {
         List<Finding> criticals = report.withSeverity(Severity.CRITICAL);
         Map<String, Object> root = new LinkedHashMap<>();
-        root.put("summary", summary(report, criticals, timestamp));
+        root.put("summary", summary(report, criticals, blocked, timestamp));
         root.put("results", toMaps(report.findings()));
         root.put(
                 "failures",
@@ -69,7 +70,10 @@ final class DesignJson {
     }
 
     private static Map<String, Object> summary(
-            AnalysisReport report, List<Finding> criticals, LocalDateTime timestamp) {
+            AnalysisReport report,
+            List<Finding> criticals,
+            boolean blocked,
+            LocalDateTime timestamp) {
         Map<String, Object> summary = new LinkedHashMap<>();
         summary.put("total_files", report.totalFiles());
         summary.put("analyzers_executed", report.checksRun().size());
@@ -81,7 +85,7 @@ final class DesignJson {
         summary.put("blocking_issues", criticals.size());
         summary.put("warnings", report.withSeverity(Severity.WARNING).size());
         summary.put("infos", report.withSeverity(Severity.INFO).size());
-        summary.put("should_block", false);
+        summary.put("should_block", blocked);
         Map<String, Object> effort = new LinkedHashMap<>();
         effort.put("blocking", DesignSummary.effort(criticals));
         effort.put("total", DesignSummary.effort(report.findings()));
