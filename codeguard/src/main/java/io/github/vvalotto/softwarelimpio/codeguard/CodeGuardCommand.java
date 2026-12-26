@@ -4,6 +4,7 @@ import io.github.vvalotto.softwarelimpio.core.AnalysisReport;
 import io.github.vvalotto.softwarelimpio.core.JsonReport;
 import io.github.vvalotto.softwarelimpio.core.SourceFiles;
 import io.github.vvalotto.softwarelimpio.core.TextReport;
+import io.github.vvalotto.softwarelimpio.core.cli.BaselineOptions;
 import io.github.vvalotto.softwarelimpio.core.cli.CommonOptions;
 
 import picocli.CommandLine;
@@ -34,6 +35,8 @@ import java.util.concurrent.Callable;
 public final class CodeGuardCommand implements Callable<Integer> {
 
     @Mixin private CommonOptions options;
+
+    @Mixin private BaselineOptions baseline;
 
     @Option(
             names = {"-a", "--analysis-type"},
@@ -67,6 +70,7 @@ public final class CodeGuardCommand implements Callable<Integer> {
     @Override
     public Integer call() throws IOException {
         options.validate();
+        baseline.validate(options);
         if (timeBudget != null && !(timeBudget > 0 && timeBudget <= Integer.MAX_VALUE)) {
             throw options.invalid("El límite de tiempo debe ser mayor que cero");
         }
@@ -86,14 +90,15 @@ public final class CodeGuardCommand implements Callable<Integer> {
                 config.unknownKeys(), config.checks(), codeGuard.availableChecks());
 
         List<Path> files = SourceFiles.collect(options.targets(), config.excludePatterns());
-        if (options.updatesBaseline()) {
-            options.saveBaseline(codeGuard.run(files, AnalysisType.FULL, Optional.empty()));
+        if (baseline.updatesBaseline()) {
+            baseline.save(codeGuard.run(files, AnalysisType.FULL, Optional.empty()), options);
             return;
         }
         Optional<Duration> budget =
                 Optional.ofNullable(timeBudget)
                         .map(seconds -> Duration.ofMillis(Math.round(seconds * 1000)));
-        AnalysisReport report = options.withoutKnown(codeGuard.run(files, analysisType, budget));
+        AnalysisReport report =
+                baseline.withoutKnown(codeGuard.run(files, analysisType, budget), options);
         PrintWriter out = options.out();
         if (options.isJson()) {
             out.println(JsonReport.render(report, LocalDateTime.now()));

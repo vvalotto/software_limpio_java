@@ -12,5 +12,7 @@
 | [0008](0008-spotbugs-en-designreviewer.md) | SpotBugs corre dentro de DesignReviewer y exige el proyecto compilado |
 | [0009](0009-limites-para-java.md) | Límites de DesignReviewer para Java |
 | [0010](0010-bloqueo-opcional.md) | El bloqueo es opcional y está apagado |
+| [0011](0011-arquitectura-con-archunit.md) | ArchitectAnalyst mide paquetes con ArchUnit como lector |
+| [0012](0012-historial-en-texto.md) | El historial es un archivo de texto y las tendencias tienen sentido |
 
 Cada decisión nueva se agrega en un archivo numerado con cuatro partes: fecha y estado, contexto, decisión y consecuencias.

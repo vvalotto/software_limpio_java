@@ -1,7 +1,5 @@
 package io.github.vvalotto.softwarelimpio.core.cli;
 
-import io.github.vvalotto.softwarelimpio.core.AnalysisReport;
-import io.github.vvalotto.softwarelimpio.core.Baseline;
 import io.github.vvalotto.softwarelimpio.core.ConfigException;
 import io.github.vvalotto.softwarelimpio.core.ConfigFile;
 
@@ -62,21 +60,6 @@ public final class CommonOptions {
             description = "Formato de salida: ${COMPLETION-CANDIDATES}.")
     private Format format;
 
-    @Option(
-            names = {"-b", "--baseline"},
-            paramLabel = "ARCHIVO",
-            description =
-                    "Línea de base: hallazgos conocidos que no se informan. Por defecto se busca"
-                            + " ${COMMAND-NAME}-baseline.json desde la primera ruta hacia arriba.")
-    private Path baselineFile;
-
-    @Option(
-            names = "--update-baseline",
-            description =
-                    "Guarda los hallazgos actuales como línea de base. Conviene darle la raíz del"
-                            + " proyecto, porque reemplaza la anterior.")
-    private boolean updateBaseline;
-
     /** Prepara la salida de un comando que se ejecuta desde la terminal. */
     public static CommandLine onTerminal(CommandLine command) {
         return command.setOut(new PrintWriter(System.out, true, StandardCharsets.UTF_8))
@@ -93,11 +76,6 @@ public final class CommonOptions {
         return format == Format.json;
     }
 
-    /** Indica si se pidió guardar la línea de base en lugar de informar. */
-    public boolean updatesBaseline() {
-        return updateBaseline;
-    }
-
     /** Salida del comando. */
     public PrintWriter out() {
         return spec.commandLine().getOut();
@@ -111,12 +89,10 @@ public final class CommonOptions {
             }
         }
         requireFile("el archivo de configuración", configFile);
-        if (!updateBaseline) {
-            requireFile("la línea de base", baselineFile);
-        }
     }
 
-    private void requireFile(String what, Path file) {
+    /** Comprueba que un archivo recibido exista, si se indicó alguno. */
+    void requireFile(String what, Path file) {
         if (file != null && !Files.isRegularFile(file)) {
             throw invalid("No existe " + what + " " + file);
         }
@@ -152,28 +128,6 @@ public final class CommonOptions {
         err.flush();
     }
 
-    /** Quita del reporte los hallazgos de la línea de base, si hay una. */
-    public AnalysisReport withoutKnown(AnalysisReport report) throws IOException {
-        Optional<Path> file = baseline();
-        try {
-            return file.isPresent() ? report.withoutKnown(Baseline.load(file.get())) : report;
-        } catch (ConfigException e) {
-            throw invalid(e.getMessage(), e);
-        }
-    }
-
-    /** Guarda los hallazgos del reporte como línea de base. */
-    public void saveBaseline(AnalysisReport report) throws IOException {
-        if (!report.isComplete()) {
-            throw invalid(
-                    "La línea de base no se guardó porque el análisis quedó incompleto: "
-                            + report.failures());
-        }
-        Path file = baseline().orElseGet(this::newBaseline);
-        Baseline.of(report.findings(), file).save();
-        out().printf("%d hallazgos guardados en %s%n", report.findings().size(), file);
-    }
-
     /** Error de uso, que termina con código 2. */
     public CommandLine.ParameterException invalid(String message) {
         return invalid(message, null);
@@ -184,30 +138,8 @@ public final class CommonOptions {
         return new CommandLine.ParameterException(spec.commandLine(), message, cause);
     }
 
-    private Optional<Path> configuration() {
+    /** Archivo de configuración que se usa, si hay uno. */
+    Optional<Path> configuration() {
         return Optional.ofNullable(configFile).or(() -> ConfigFile.findFrom(targets.get(0)));
-    }
-
-    private Optional<Path> baseline() {
-        return Optional.ofNullable(baselineFile)
-                .or(() -> ConfigFile.findFrom(targets.get(0), baselineName()));
-    }
-
-    /** Junto a la configuración o, si no hay, en la carpeta de la primera ruta. */
-    private Path newBaseline() {
-        return configuration()
-                .map(config -> config.toAbsolutePath().resolveSibling(baselineName()))
-                .orElseGet(this::baselineInFirstTarget);
-    }
-
-    private Path baselineInFirstTarget() {
-        Path target = targets.get(0).toAbsolutePath().normalize();
-        return Files.isDirectory(target)
-                ? target.resolve(baselineName())
-                : target.resolveSibling(baselineName());
-    }
-
-    private String baselineName() {
-        return spec.name() + "-baseline.json";
     }
 }

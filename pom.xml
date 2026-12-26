@@ -36,6 +36,7 @@
     <checkstyle.version>14.5.0</checkstyle.version>
     <spotbugs.version>4.10.5</spotbugs.version>
     <findsecbugs.version>1.14.0</findsecbugs.version>
+    <archunit.version>1.5.1</archunit.version>
     <picocli.version>4.7.7</picocli.version>
     <!-- La que usa PMD. Checkstyle trae la 13, con la que fallan las reglas XPath de PMD. -->
     <saxon.version>12.10</saxon.version>
@@ -111,6 +112,11 @@
             <artifactId>log4j-core</artifactId>
           </exclusion>
         </exclusions>
+      </dependency>
+      <dependency>
+        <groupId>com.tngtech.archunit</groupId>
+        <artifactId>archunit</artifactId>
+        <version>${archunit.version}</version>
       </dependency>
       <dependency>
         <groupId>info.picocli</groupId>

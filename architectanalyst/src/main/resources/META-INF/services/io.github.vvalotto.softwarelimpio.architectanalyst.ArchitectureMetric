@@ -1,0 +1,9 @@
+io.github.vvalotto.softwarelimpio.architectanalyst.metrics.DependencyCyclesMetric
+io.github.vvalotto.softwarelimpio.architectanalyst.metrics.LayerViolationsMetric
+io.github.vvalotto.softwarelimpio.architectanalyst.metrics.CouplingMetric
+io.github.vvalotto.softwarelimpio.architectanalyst.metrics.InstabilityMetric
+io.github.vvalotto.softwarelimpio.architectanalyst.metrics.AbstractnessMetric
+io.github.vvalotto.softwarelimpio.architectanalyst.metrics.DistanceMetric
+io.github.vvalotto.softwarelimpio.architectanalyst.metrics.RelationalCohesionMetric
+io.github.vvalotto.softwarelimpio.architectanalyst.metrics.GodPackageMetric
+io.github.vvalotto.softwarelimpio.architectanalyst.metrics.CoverageMetric
