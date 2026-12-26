@@ -18,6 +18,7 @@ import java.util.stream.Stream;
  * @param line línea
  * @param lines cantidad de líneas
  * @param superclass clase que extiende; solo el nombre simple si no se importa
+ * @param interfaces interfaces que declara; solo el nombre simple si no se importan
  * @param references tipos que nombra, sin contar los propios ni los de la biblioteca estándar
  * @param createdCollaborators tipos que crea y guarda en sus atributos al construirse
  * @param importedPackages paquetes de los que importa su archivo
@@ -34,6 +35,7 @@ public record TypeModel(
         int line,
         int lines,
         Optional<String> superclass,
+        Set<String> interfaces,
         Set<String> references,
         Set<String> createdCollaborators,
         Set<String> importedPackages,
@@ -42,6 +44,7 @@ public record TypeModel(
         List<MethodModel> methods) {
 
     public TypeModel {
+        interfaces = Set.copyOf(interfaces);
         references = Set.copyOf(references);
         createdCollaborators = Set.copyOf(createdCollaborators);
         importedPackages = Set.copyOf(importedPackages);

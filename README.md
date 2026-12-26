@@ -2,7 +2,7 @@
 
 Control de calidad automatizado para Java en tres niveles: código (CodeGuard), diseño (DesignReviewer) y arquitectura (ArchitectAnalyst). Principios fundamentales y métricas objetivas para evaluar software en la era de la IA. Versión Java de [software_limpio](https://github.com/vvalotto/software_limpio).
 
-> **Estado:** etapa 4 de 7. CodeGuard está completo. DesignReviewer tiene todas sus verificaciones, en modo aviso y sin calibrar. ArchitectAnalyst todavía no analiza código.
+> **Estado:** etapa 4 de 7. CodeGuard está completo. DesignReviewer tiene todas sus verificaciones, en modo aviso. ArchitectAnalyst todavía no analiza código.
 
 | Agente | Momento | Política |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ java -jar designreviewer/target/designreviewer.jar src/main/java --format json  
 
 | Verificación | Qué revisa | Principio | Gravedad |
 | --- | --- | --- | --- |
-| `cbo` | Clases que dependen de demasiadas otras, sin contar la biblioteca estándar | | Crítico |
+| `cbo` | Clases que dependen de demasiadas otras del mismo proyecto | | Crítico |
 | `wmc` | Clases cuyos métodos suman demasiada complejidad | | Crítico |
 | `dit` | Jerarquías con demasiados ancestros del propio proyecto | | Crítico |
 | `circular_dependencies` | Pares de clases que dependen una de la otra | | Crítico |
@@ -108,7 +108,9 @@ java -jar designreviewer/target/designreviewer.jar src/main/java --format json  
 
 El reporte termina con el SOLID Scorecard, que cuenta los hallazgos por principio, y con el esfuerzo estimado. Ninguna verificación mide el principio abierto/cerrado (OCP), y el reporte lo aclara.
 
-Por ahora ningún hallazgo bloquea. **Los límites son los de la versión Python y no están calibrados:** el de `cbo`, por ejemplo, marca como críticas muchas clases normales de Java.
+Por ahora ningún hallazgo bloquea. Los límites se eligieron midiendo tres proyectos Java abiertos ([decisión 0009](docs/decisiones/0009-limites-para-java.md)).
+
+Conviene pasarle siempre todo el código fuente y no solo los archivos cambiados: varias verificaciones comparan clases entre sí.
 
 `spotbugs` es la única que necesita las clases compiladas, y las busca en `target/classes` o en `build/classes/java/main`. No recibe las bibliotecas del proyecto, así que puede perder precisión en el código que las usa. Sus mensajes están en inglés.
 
@@ -118,14 +120,14 @@ La línea de base funciona igual que en CodeGuard y se guarda en `designreviewer
 
 ```toml
 [designreviewer]
-max_cbo = 5
+max_cbo = 10
 max_lcom = 1
-max_wmc = 20
+max_wmc = 50
 max_dit = 5
-max_fan_out = 7
+max_fan_out = 10
 max_god_object_methods = 20
-max_god_object_lines = 300
-max_method_lines = 20
+max_god_object_lines = 500
+max_method_lines = 30
 max_parameters = 5
 max_demeter_depth = 1
 max_abstract_methods = 5

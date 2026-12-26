@@ -39,7 +39,14 @@ class DesignReviewerAcceptanceTest {
     void findsExactlyTheExpectedDefects() throws IOException {
         // SpotBugs necesita el ejemplo compilado; tiene su propia prueba.
         DesignReviewerConfig config =
-                new DesignReviewerConfig(Map.of(), List.of(), Map.of("spotbugs", false), Set.of());
+                new DesignReviewerConfig(
+                        DesignReviewerConfig.load(
+                                        ExpectedDefectsCatalogTest.SAMPLE.resolve(
+                                                "softwarelimpio.toml"))
+                                .limits(),
+                        List.of(),
+                        Map.of("spotbugs", false),
+                        Set.of());
         AnalysisReport report =
                 new DesignReviewer(config).run(SourceFiles.collect(List.of(SOURCES), List.of()));
 

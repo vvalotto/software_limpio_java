@@ -63,6 +63,7 @@ final class TypeReader {
                 type.getReportLocation().getStartLine(),
                 Lines.of(type),
                 Optional.ofNullable(type.getSuperClassTypeNode()).flatMap(TypeNames::of),
+                interfaces(),
                 references(),
                 createdCollaborators(),
                 importedPackages(),
@@ -82,6 +83,13 @@ final class TypeReader {
             return TypeKind.RECORD;
         }
         return type.isEnum() ? TypeKind.ENUM : TypeKind.CLASS;
+    }
+
+    private Set<String> interfaces() {
+        return type.getSuperInterfaceTypeNodes()
+                .toStream()
+                .map(TypeNames::ofOrText)
+                .collect(Collectors.toSet());
     }
 
     private Set<String> references() {

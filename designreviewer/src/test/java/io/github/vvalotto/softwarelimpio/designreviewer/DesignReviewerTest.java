@@ -25,27 +25,34 @@ class DesignReviewerTest {
     @TempDir private Path root;
 
     @Test
-    void couplingIgnoresTheStandardLibraryAnnotationsAndItself() throws IOException {
+    void couplingCountsOnlyClassesOfTheProject() throws IOException {
+        StringBuilder fields = new StringBuilder();
+        for (int i = 0; i < 11; i++) {
+            write("b/B" + i + ".java", "package b; public class B" + i + " {}");
+            fields.append("B%d b%d; ".formatted(i, i));
+        }
         write(
                 "a/A.java",
                 """
                 package a;
                 import b.*;
                 import java.util.List;
+                import org.framework.Ajena;
                 @Marca
-                class A extends B1 implements B2 {
-                    List<B3> tres;
-                    B4 cuatro(B5 cinco) { return null; }
-                    Object seis() { A a = null; Interna i = null; return new B6(); }
-                    static class Interna { B7 siete; }
+                class A {
+                    %s
+                    Ajena ajena;
+                    List<B1> otraVez;
+                    static class Interna { A a; }
                 }
-                """);
+                """
+                        .formatted(fields));
 
         Finding finding = only("cbo");
 
-        assertEquals(6, finding.details().get("current_value"));
+        assertEquals(11, finding.details().get("current_value"));
         assertEquals(Severity.CRITICAL, finding.severity());
-        assertTrue(finding.message().endsWith("B1, B2, B3, B4, B5, B6."), finding::message);
+        assertTrue(finding.message().contains(": B0, B1, B10, B2, "), finding::message);
     }
 
     @Test
@@ -155,9 +162,9 @@ class DesignReviewerTest {
 
     @Test
     void sizeChecksDoNotCountWhatOnlyExposesData() throws IOException {
-        write("Datos.java", "public class Datos {" + getters(21) + "}");
-        write("Todo.java", "public class Todo {" + publicMethods(21) + "}");
-        write("Larga.java", "class Larga {" + "\n".repeat(300) + "}");
+        write("Datos.java", "public class Datos {" + getters(51) + "}");
+        write("Todo.java", "public class Todo {" + publicMethods(51) + "}");
+        write("Larga.java", "class Larga {" + "\n".repeat(500) + "}");
 
         assertEquals("Todo", only("wmc").details().get("class"));
         assertEquals(
@@ -169,10 +176,10 @@ class DesignReviewerTest {
 
     @Test
     void methodLinesGoFromTheSignatureToTheEnd() throws IOException {
-        write("Justo.java", "class Justo {\n@Deprecated\nvoid m() {" + "\n".repeat(19) + "}\n}");
-        write("Largo.java", "class Largo {\nLargo() {" + "\n".repeat(20) + "}\n}");
+        write("Justo.java", "class Justo {\n@Deprecated\nvoid m() {" + "\n".repeat(29) + "}\n}");
+        write("Largo.java", "class Largo {\nLargo() {" + "\n".repeat(30) + "}\n}");
 
-        assertEquals(21, only("long_method").details().get("current_value"));
+        assertEquals(31, only("long_method").details().get("current_value"));
     }
 
     @Test
@@ -264,22 +271,25 @@ class DesignReviewerTest {
                 class Bien {}
                 """);
         StringBuilder imports = new StringBuilder();
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 11; i++) {
             imports.append("import p").append(i).append(".X").append(i).append(";\n");
         }
         write("Mal.java", imports + "class Mal {} class Segunda {}");
 
         assertEquals("Mal", only("fan_out").details().get("class"));
-        assertEquals(8, only("fan_out").details().get("current_value"));
+        assertEquals(11, only("fan_out").details().get("current_value"));
     }
 
     @Test
-    void cyclesAreReportedOnBothSidesButNotForSealedTypes() throws IOException {
+    void cyclesAreReportedOnBothSidesExceptBetweenAnInterfaceAndItsImplementations()
+            throws IOException {
         write("p/A.java", "package p; class A { B b; }");
         write("p/B.java", "package p; class B { void m() { new A(); } C c; }");
         write("p/C.java", "package p; class C { }");
         write("p/S.java", "package p; sealed interface S permits T {}");
         write("p/T.java", "package p; final class T implements S {}");
+        write("p/I.java", "package p; interface I { static I de() { return new J(); } }");
+        write("p/J.java", "package p; class J implements I {}");
 
         assertEquals(
                 List.of("'A' y 'B' dependen una de la otra.", "'B' y 'A' dependen una de la otra."),
@@ -290,7 +300,10 @@ class DesignReviewerTest {
     void demeterFollowsProjectTypesOnly() throws IOException {
         write("Calle.java", "record Calle(String nombre) {}");
         write("Casa.java", "class Casa extends Base { private Calle calle; }");
-        write("Base.java", "class Base { Calle getCalle() { return null; } }");
+        write(
+                "Base.java",
+                "class Base { Calle getCalle() { return null; } Constructor de() { return null; }"
+                        + " }");
         write(
                 "Constructor.java",
                 "class Constructor { Constructor con(int x) { return this; } Casa hacer() {} }");
@@ -304,6 +317,7 @@ class DesignReviewerTest {
                     Object bien(Constructor c, Calle calle, java.util.List<Casa> casas) {
                         calle.nombre().trim().toLowerCase();
                         casas.stream().filter(x -> true).findFirst().get();
+                        casa.de().con(1).hacer();
                         return c.con(1).con(2).hacer();
                     }
                 }

@@ -3,27 +3,27 @@ package io.github.vvalotto.softwarelimpio.designreviewer;
 import java.util.Locale;
 
 /**
- * Límites configurables, con los valores de la versión Python.
+ * Límites configurables, calibrados para Java: ver la decisión 0009.
  *
  * <p>Los {@code MAX_} avisan cuando el valor supera el límite; los {@code MIN_}, cuando lo alcanza.
  */
 public enum Limit {
-    /** Clases de las que puede depender otra. */
-    MAX_CBO(5),
+    /** Clases del proyecto de las que puede depender otra. */
+    MAX_CBO(10),
     /** Grupos de métodos sin relación que puede tener una clase. */
     MAX_LCOM(1),
     /** Suma de la complejidad de los métodos de una clase. */
-    MAX_WMC(20),
+    MAX_WMC(50),
     /** Ancestros del proyecto que puede tener una clase. */
     MAX_DIT(5),
     /** Paquetes de los que puede importar un archivo. */
-    MAX_FAN_OUT(7),
+    MAX_FAN_OUT(10),
     /** Métodos públicos de una clase. */
     MAX_GOD_OBJECT_METHODS(20),
     /** Líneas de una clase. */
-    MAX_GOD_OBJECT_LINES(300),
+    MAX_GOD_OBJECT_LINES(500),
     /** Líneas de un método. */
-    MAX_METHOD_LINES(20),
+    MAX_METHOD_LINES(30),
     /** Parámetros de un método. */
     MAX_PARAMETERS(5),
     /** Accesos encadenados a objetos del proyecto. */

@@ -19,7 +19,8 @@ import java.util.List;
 class DesignReviewerCommandTest {
 
     private static final String SPLIT_CLASS =
-            "class A { int a; int b; B1 b1; B2 b2; void x() { a++; } void y() { b++; } }";
+            "class A { int a; int b; B1 b1; B2 b2; void x() { a++; } void y() { b++; } }"
+                    + " class B1 {} class B2 {}";
 
     /** Estas pruebas no compilan lo que analizan. */
     private static final String SOURCE_ONLY = "[designreviewer.checks]\nspotbugs = false\n";
