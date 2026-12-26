@@ -15,6 +15,16 @@
 
   <dependencies>
     <dependency>
+      <groupId>io.github.vvalotto.softwarelimpio</groupId>
+      <artifactId>software-limpio-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.github.vvalotto.softwarelimpio</groupId>
+      <artifactId>software-limpio-codeguard</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <scope>test</scope>
