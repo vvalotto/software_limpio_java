@@ -37,7 +37,7 @@ import java.util.concurrent.Callable;
 public final class ArchitectAnalystCommand implements Callable<Integer> {
 
     /** Código de salida de un análisis que no pudo revisar todo. */
-    static final int INCOMPLETE = 3;
+    public static final int INCOMPLETE = 3;
 
     @Mixin private CommonOptions options;
 
@@ -54,7 +54,8 @@ public final class ArchitectAnalystCommand implements Callable<Integer> {
         System.exit(CommonOptions.onTerminal(commandLine()).execute(args));
     }
 
-    static CommandLine commandLine() {
+    /** Comando listo para ejecutar, también desde el plugin de Maven. */
+    public static CommandLine commandLine() {
         return new CommandLine(new ArchitectAnalystCommand())
                 .setExecutionExceptionHandler((exception, command, parsed) -> {
                     command.getErr().println("El análisis falló: " + exception);

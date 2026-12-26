@@ -2,7 +2,7 @@
 
 Control de calidad automatizado para Java en tres niveles: código (CodeGuard), diseño (DesignReviewer) y arquitectura (ArchitectAnalyst). Principios fundamentales y métricas objetivas para evaluar software en la era de la IA. Versión Java de [software_limpio](https://github.com/vvalotto/software_limpio).
 
-> **Estado:** etapa 7 de 7. Los tres agentes funcionan y se descargan desde la [página de versiones](https://github.com/vvalotto/software_limpio_java/releases). Faltan el plugin de Maven y la publicación en Maven Central.
+> **Estado:** etapa 7 de 7. Los tres agentes funcionan y se descargan desde la [página de versiones](https://github.com/vvalotto/software_limpio_java/releases). Falta publicar el plugin de Maven en Maven Central.
 
 Para usarlo en un proyecto propio, seguí la [guía paso a paso](docs/guias/usar-en-un-proyecto.md).
 
@@ -235,12 +235,41 @@ infraestructura = ["aplicacion", "dominio"]
 cli = "leaf"
 ```
 
+## Cómo usarlos desde Maven
+
+El plugin ejecuta los mismos agentes sin descargar los JAR. Todavía no está en Maven Central: primero hay que instalarlo desde este repositorio con `./mvnw install`. En el `pom.xml` raíz del proyecto a revisar:
+
+```xml
+<plugin>
+  <groupId>io.github.vvalotto.softwarelimpio</groupId>
+  <artifactId>softwarelimpio-maven-plugin</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+</plugin>
+```
+
+Después, desde la carpeta de ese `pom.xml`:
+
+```bash
+mvn softwarelimpio:codeguard
+mvn verify softwarelimpio:designreviewer
+mvn verify softwarelimpio:architectanalyst -Dsoftwarelimpio.sprintId=sprint-12
+```
+
+Cada uno corre una sola vez para todos los módulos. Usan la misma configuración, las mismas líneas de base y el mismo historial que los JAR. Maven falla solo cuando el comando equivalente termina con un código distinto de 0.
+
+| Propiedad | Efecto |
+| --- | --- |
+| `-Dsoftwarelimpio.updateBaseline=true` | CodeGuard y DesignReviewer guardan la línea de base |
+| `-Dsoftwarelimpio.sprintId=…` | Identifica el sprint en ArchitectAnalyst |
+| `-Dsoftwarelimpio.skip=true` | No ejecuta los agentes |
+
 ## Estructura
 
 | Carpeta | Contenido |
 | --- | --- |
 | `core` | Contratos, hallazgos, configuración y reportes comunes |
 | `codeguard`, `designreviewer`, `architectanalyst` | Un módulo por agente |
+| `maven-plugin` | Plugin para ejecutar los agentes desde Maven |
 | `acceptance-tests` | Pruebas de los agentes contra el proyecto de ejemplo |
 | `examples/sample-project` | Proyecto con [defectos conocidos](examples/sample-project/README.md) |
 | `docs/guias` | [Guía para usarlo en un proyecto](docs/guias/usar-en-un-proyecto.md) |

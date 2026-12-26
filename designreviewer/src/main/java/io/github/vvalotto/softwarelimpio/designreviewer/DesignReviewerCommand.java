@@ -37,10 +37,10 @@ import java.util.concurrent.Callable;
 public final class DesignReviewerCommand implements Callable<Integer> {
 
     /** Código de salida cuando hay críticos y el bloqueo está activado. */
-    static final int BLOCKED = 1;
+    public static final int BLOCKED = 1;
 
     /** Código de salida de un análisis que no pudo revisar todo. */
-    static final int INCOMPLETE = 3;
+    public static final int INCOMPLETE = 3;
 
     @Mixin private CommonOptions options;
 
@@ -51,7 +51,8 @@ public final class DesignReviewerCommand implements Callable<Integer> {
         System.exit(CommonOptions.onTerminal(commandLine()).execute(args));
     }
 
-    static CommandLine commandLine() {
+    /** Comando listo para ejecutar, también desde el plugin de Maven. */
+    public static CommandLine commandLine() {
         return new CommandLine(new DesignReviewerCommand())
                 .setExecutionExceptionHandler((exception, command, parsed) -> {
                     command.getErr().println("El análisis falló: " + exception);

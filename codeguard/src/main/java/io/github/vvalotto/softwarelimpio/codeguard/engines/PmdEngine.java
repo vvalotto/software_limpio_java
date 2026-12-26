@@ -17,6 +17,7 @@ import net.sourceforge.pmd.lang.rule.RuleSetLoader;
 import net.sourceforge.pmd.properties.PropertyDescriptor;
 import net.sourceforge.pmd.reporting.Report;
 import net.sourceforge.pmd.reporting.RuleViolation;
+import net.sourceforge.pmd.util.log.PmdReporter;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -65,6 +66,8 @@ public final class PmdEngine implements CheckEngine {
         PMDConfiguration pmd = new PMDConfiguration();
         pmd.setInputPathList(files);
         pmd.setIgnoreIncrementalAnalysis(true);
+        // Los avisos de PMD sobre sus propias reglas no le sirven a quien usa CodeGuard.
+        pmd.setReporter(PmdReporter.quiet());
         try (PmdAnalysis analysis = PmdAnalysis.create(pmd)) {
             for (Rule rule : rules(analysis.newRuleSetLoader(), checks, config)) {
                 analysis.addRuleSet(RuleSet.forSingleRule(rule));

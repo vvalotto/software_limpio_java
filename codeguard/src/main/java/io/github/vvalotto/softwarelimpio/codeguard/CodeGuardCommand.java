@@ -63,7 +63,8 @@ public final class CodeGuardCommand implements Callable<Integer> {
         System.exit(CommonOptions.onTerminal(commandLine()).execute(args));
     }
 
-    static CommandLine commandLine() {
+    /** Comando listo para ejecutar, también desde el plugin de Maven. */
+    public static CommandLine commandLine() {
         return new CommandLine(new CodeGuardCommand())
                 .registerConverter(AnalysisType.class, CodeGuardCommand::parseAnalysisType);
     }
