@@ -83,36 +83,19 @@ final class DesignJson {
         summary.put("infos", report.withSeverity(Severity.INFO).size());
         summary.put("should_block", false);
         Map<String, Object> effort = new LinkedHashMap<>();
-        effort.put("blocking", effort(criticals));
-        effort.put("total", effort(report.findings()));
+        effort.put("blocking", DesignSummary.effort(criticals));
+        effort.put("total", DesignSummary.effort(report.findings()));
         summary.put("estimated_effort_hours", effort);
         return summary;
-    }
-
-    private static double effort(List<Finding> findings) {
-        double total =
-                findings.stream()
-                        .mapToDouble(finding ->
-                                finding.details().get(DesignDetails.EFFORT) instanceof Double hours
-                                        ? hours
-                                        : 0)
-                        .sum();
-        return Math.round(total * 10) / 10.0;
     }
 
     private static Map<String, Object> byPrinciple(List<Finding> findings) {
         Map<String, Object> result = new LinkedHashMap<>();
         for (SolidPrinciple principle : SolidPrinciple.values()) {
-            List<Finding> own =
-                    findings.stream()
-                            .filter(finding ->
-                                    principle
-                                            .name()
-                                            .equals(finding.details().get(DesignDetails.PRINCIPLE)))
-                            .toList();
+            List<Finding> own = DesignSummary.breaking(principle, findings);
             Map<String, Object> entry = new LinkedHashMap<>();
             entry.put("count", own.size());
-            entry.put("analyzers", own.stream().map(Finding::check).distinct().sorted().toList());
+            entry.put("analyzers", DesignSummary.checks(own));
             result.put(principle.name(), entry);
         }
         return result;

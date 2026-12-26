@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 class DesignReviewerTest {
 
@@ -153,6 +154,167 @@ class DesignReviewerTest {
     }
 
     @Test
+    void sizeChecksDoNotCountWhatOnlyExposesData() throws IOException {
+        write("Datos.java", "public class Datos {" + getters(21) + "}");
+        write("Todo.java", "public class Todo {" + publicMethods(21) + "}");
+        write("Larga.java", "class Larga {" + "\n".repeat(300) + "}");
+
+        assertEquals("Todo", only("wmc").details().get("class"));
+        assertEquals(
+                Set.of("Larga", "Todo"),
+                run("god_object").findings().stream()
+                        .map(finding -> finding.details().get("class"))
+                        .collect(Collectors.toSet()));
+    }
+
+    @Test
+    void methodLinesGoFromTheSignatureToTheEnd() throws IOException {
+        write("Justo.java", "class Justo {\n@Deprecated\nvoid m() {" + "\n".repeat(19) + "}\n}");
+        write("Largo.java", "class Largo {\nLargo() {" + "\n".repeat(20) + "}\n}");
+
+        assertEquals(21, only("long_method").details().get("current_value"));
+    }
+
+    @Test
+    void recordsOverridesAndVarargsAreNotLongParameterLists() throws IOException {
+        String six = "(int a, long b, char c, byte d, short e, float f)";
+        write("Datos.java", "record Datos" + six + " {}");
+        write("Hija.java", "class Hija extends Ajena { @Override void m" + six + " {} }");
+        write("Var.java", "class Var { void m(int a, int b, int c, int d, int e, int... f) {} }");
+        write("Mal.java", "class Mal { Mal" + six + " {} }");
+
+        assertEquals("Mal", only("long_parameter_list").details().get("class"));
+    }
+
+    @Test
+    void depthCountsOnlyAncestorsOfTheProject() throws IOException {
+        write("C0.java", "class C0 extends Framework {}");
+        for (int i = 1; i <= 6; i++) {
+            write("C" + i + ".java", "class C" + i + " extends C" + (i - 1) + " {}");
+        }
+
+        assertEquals("C6", only("dit").details().get("class"));
+    }
+
+    @Test
+    void envyNeedsAProjectClassThatIsUsedMoreThanTheOwn() throws IOException {
+        write("Otro.java", "class Otro { int x; int y() { return 1; } }");
+        write(
+                "Uso.java",
+                """
+                class Uso {
+                    int p;
+                    int envidia(Otro o) { return o.x + o.y() + o.x; }
+                    int parejo(Otro o) { return o.x + o.y() + o.x + p + p + propio(); }
+                    int texto(String s) { return s.length() + s.length() + s.length(); }
+                    int propio() { return p; }
+                }
+                """);
+
+        assertTrue(only("feature_envy").message().startsWith("'Uso.envidia' usa 3 veces"));
+    }
+
+    @Test
+    void clumpsReportTheLargestGroupOnce() throws IOException {
+        write(
+                "Agenda.java",
+                """
+                class Agenda {
+                    void uno(int a, int b, int c, int d) {}
+                    void dos(int d, int c, int b, int a, String otro) {}
+                    void variante(String x, String y, String z) {}
+                    void variante(String x, String y, String z, int mas) {}
+                    void otrosTipos(long a, long b, long c) {}
+                }
+                """);
+
+        assertTrue(only("data_clumps").message().contains("'int a, int b, int c, int d'"));
+    }
+
+    @Test
+    void primitiveObsessionSkipsFactoriesAndPrivateMethods() throws IOException {
+        write(
+                "Uso.java",
+                """
+                import java.util.Map;
+                public class Uso {
+                    public Uso(int a, int b, int c) {}
+                    public static Uso de(int a, int b, int c) { return new Uso(a, b, c); }
+                    void interno(int a, int b, int c) {}
+                    public void mezcla(int a, Integer b, int c) {}
+                    public void abierto(Map<String, Object> datos) {}
+                    public void cerrado(Map<String, Integer> datos) {}
+                }
+                """);
+
+        assertEquals(
+                List.of(6, 7),
+                run("primitive_obsession").findings().stream().map(Finding::line).toList());
+    }
+
+    @Test
+    void fanOutCountsPackagesNotClasses() throws IOException {
+        write(
+                "Bien.java",
+                """
+                import static a.b.Clase.metodo;
+                import a.b.Otra;
+                import a.b.Otra.Interna;
+                import c.*;
+                class Bien {}
+                """);
+        StringBuilder imports = new StringBuilder();
+        for (int i = 0; i < 8; i++) {
+            imports.append("import p").append(i).append(".X").append(i).append(";\n");
+        }
+        write("Mal.java", imports + "class Mal {} class Segunda {}");
+
+        assertEquals("Mal", only("fan_out").details().get("class"));
+        assertEquals(8, only("fan_out").details().get("current_value"));
+    }
+
+    @Test
+    void cyclesAreReportedOnBothSidesButNotForSealedTypes() throws IOException {
+        write("p/A.java", "package p; class A { B b; }");
+        write("p/B.java", "package p; class B { void m() { new A(); } C c; }");
+        write("p/C.java", "package p; class C { }");
+        write("p/S.java", "package p; sealed interface S permits T {}");
+        write("p/T.java", "package p; final class T implements S {}");
+
+        assertEquals(
+                List.of("'A' y 'B' dependen una de la otra.", "'B' y 'A' dependen una de la otra."),
+                run("circular_dependencies").findings().stream().map(Finding::message).toList());
+    }
+
+    @Test
+    void demeterFollowsProjectTypesOnly() throws IOException {
+        write("Calle.java", "record Calle(String nombre) {}");
+        write("Casa.java", "class Casa extends Base { private Calle calle; }");
+        write("Base.java", "class Base { Calle getCalle() { return null; } }");
+        write(
+                "Constructor.java",
+                "class Constructor { Constructor con(int x) { return this; } Casa hacer() {} }");
+        write(
+                "Uso.java",
+                """
+                class Uso {
+                    private Casa casa;
+                    String mal() { return casa.getCalle().nombre().trim(); }
+                    String malConThis() { return this.casa.getCalle().nombre(); }
+                    Object bien(Constructor c, Calle calle, java.util.List<Casa> casas) {
+                        calle.nombre().trim().toLowerCase();
+                        casas.stream().filter(x -> true).findFirst().get();
+                        return c.con(1).con(2).hacer();
+                    }
+                }
+                """);
+
+        assertEquals(
+                List.of(3, 4),
+                run("law_of_demeter").findings().stream().map(Finding::line).toList());
+    }
+
+    @Test
     void anUnreadableFileOrAFailedCheckLeavesTheAnalysisIncomplete() throws IOException {
         write("Roto.java", "class Roto {{{");
         assertFalse(run("cbo").isComplete());
@@ -190,14 +352,7 @@ class DesignReviewerTest {
                 .availableChecks()
                 .forEach(id -> others.put(id, id.equals(check)));
         DesignReviewerConfig config =
-                new DesignReviewerConfig(
-                        defaults.maxCbo(),
-                        defaults.maxLcom(),
-                        defaults.maxAbstractMethods(),
-                        defaults.maxConcreteDependencies(),
-                        List.of(),
-                        others,
-                        Set.of());
+                new DesignReviewerConfig(Map.of(), List.of(), others, Set.of());
         AnalysisReport report =
                 new DesignReviewer(config).run(SourceFiles.collect(List.of(root), List.of()));
         assertEquals(List.of(check), report.checksRun());
@@ -214,6 +369,22 @@ class DesignReviewerTest {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < count; i++) {
             text.append(" void m").append(i).append("();");
+        }
+        return text.toString();
+    }
+
+    private static String getters(int count) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            text.append("int a%d; public int getA%d() { return a%d; }".formatted(i, i, i));
+        }
+        return text.toString();
+    }
+
+    private static String publicMethods(int count) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            text.append("public void m%d() { hacer(); }".formatted(i));
         }
         return text.toString();
     }

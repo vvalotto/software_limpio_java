@@ -21,6 +21,9 @@ class DesignReviewerCommandTest {
     private static final String SPLIT_CLASS =
             "class A { int a; int b; B1 b1; B2 b2; void x() { a++; } void y() { b++; } }";
 
+    /** Estas pruebas no compilan lo que analizan. */
+    private static final String SOURCE_ONLY = "[designreviewer.checks]\nspotbugs = false\n";
+
     @TempDir private Path root;
 
     private final StringWriter out = new StringWriter();
@@ -28,7 +31,7 @@ class DesignReviewerCommandTest {
 
     @Test
     void jsonKeepsTheStructureOfThePythonVersion() throws IOException {
-        write("softwarelimpio.toml", "[designreviewer]\nmax_cbo = 1\nraro = 1\n");
+        write("softwarelimpio.toml", "[designreviewer]\nmax_cbo = 1\nraro = 1\n" + SOURCE_ONLY);
         write("src/A.java", SPLIT_CLASS);
 
         assertEquals(0, execute("--format", "json", root.toString()));
@@ -67,6 +70,7 @@ class DesignReviewerCommandTest {
 
     @Test
     void theBaselineHidesKnownFindings() throws IOException {
+        write("softwarelimpio.toml", SOURCE_ONLY);
         write("src/A.java", SPLIT_CLASS);
         assertEquals(0, execute("--update-baseline", root.toString()));
         assertTrue(Files.isRegularFile(root.resolve("designreviewer-baseline.json")));
@@ -78,11 +82,29 @@ class DesignReviewerCommandTest {
 
     @Test
     void anIncompleteAnalysisHasItsOwnExitCode() throws IOException {
+        write("softwarelimpio.toml", SOURCE_ONLY);
         write("Roto.java", "class Roto {{{");
 
         assertEquals(3, execute(root.toString()));
         assertTrue(out.toString().contains("ANÁLISIS INCOMPLETO"));
         assertEquals(2, execute(root.resolve("no-existe").toString()));
+    }
+
+    @Test
+    void theScorecardGroupsFindingsByPrinciple() throws IOException {
+        write("softwarelimpio.toml", SOURCE_ONLY);
+        write(
+                "Gorda.java",
+                "interface Gorda { void a(); void b(); void c(); void d(); void e(); void f(); }");
+
+        assertEquals(0, execute(root.toString()));
+
+        String text = out.toString();
+        assertTrue(text.contains("SOLID Scorecard"), text);
+        assertTrue(
+                text.lines().anyMatch(line -> line.matches("  I .* 1 \\(fat_interface\\)")), text);
+        assertTrue(text.lines().anyMatch(line -> line.matches("  O .* no se verifica")), text);
+        assertTrue(text.contains("Esfuerzo estimado: "), text);
     }
 
     private int execute(String... args) {

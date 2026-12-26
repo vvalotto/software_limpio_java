@@ -32,7 +32,12 @@ public final class DesignFinding {
 
     /** Lo ubica en un método en lugar de en el tipo. */
     public DesignFinding at(MethodModel method) {
-        line = method.line();
+        return at(method.line());
+    }
+
+    /** Lo ubica en una línea. */
+    public DesignFinding at(int otherLine) {
+        line = otherLine;
         return this;
     }
 
@@ -52,6 +57,11 @@ public final class DesignFinding {
     /** Registra el principio que se incumple y el nombre del problema. */
     public DesignFinding breaks(SolidPrinciple principle, String smell) {
         details.put(DesignDetails.PRINCIPLE, principle.name());
+        return smell(smell);
+    }
+
+    /** Registra el nombre del problema, si no incumple un principio en particular. */
+    public DesignFinding smell(String smell) {
         details.put(DesignDetails.SMELL, smell);
         return this;
     }

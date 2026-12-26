@@ -11,10 +11,8 @@ import io.github.vvalotto.softwarelimpio.designreviewer.model.ProjectModel;
 import io.github.vvalotto.softwarelimpio.designreviewer.model.TypeModel;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * Clases que anulan un método heredado que funcionaba (LSP).
@@ -66,20 +64,13 @@ public final class RefusedBequestAnalyzer implements DesignAnalyzer {
         if (method.isStatic()) {
             return Optional.empty();
         }
-        Set<String> visited = new HashSet<>();
-        Optional<TypeModel> parent = parentOf(type, project);
-        while (parent.isPresent() && visited.add(parent.get().name())) {
+        for (TypeModel ancestor : project.ancestors(type)) {
             Optional<MethodModel> inherited =
-                    parent.get().methods().stream().filter(method::hasSameSignature).findFirst();
+                    ancestor.methods().stream().filter(method::hasSameSignature).findFirst();
             if (inherited.isPresent()) {
-                return inherited.get().body() == Body.REAL ? parent : Optional.empty();
+                return Optional.of(ancestor).filter(a -> inherited.get().body() == Body.REAL);
             }
-            parent = parentOf(parent.get(), project);
         }
         return Optional.empty();
-    }
-
-    private static Optional<TypeModel> parentOf(TypeModel type, ProjectModel project) {
-        return type.superclass().flatMap(name -> project.find(name, type));
     }
 }

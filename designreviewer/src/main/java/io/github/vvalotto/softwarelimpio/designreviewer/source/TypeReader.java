@@ -13,18 +13,24 @@ import net.sourceforge.pmd.lang.java.ast.ASTConstructorCall;
 import net.sourceforge.pmd.lang.java.ast.ASTConstructorDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTExpression;
 import net.sourceforge.pmd.lang.java.ast.ASTFieldDeclaration;
+import net.sourceforge.pmd.lang.java.ast.ASTImportDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTMethodDeclaration;
+import net.sourceforge.pmd.lang.java.ast.ASTPermitsList;
+import net.sourceforge.pmd.lang.java.ast.ASTRecordComponent;
+import net.sourceforge.pmd.lang.java.ast.ASTRecordComponentList;
 import net.sourceforge.pmd.lang.java.ast.ASTTypeDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTVariableDeclarator;
-import net.sourceforge.pmd.lang.java.symbols.JClassSymbol;
+import net.sourceforge.pmd.lang.java.ast.ASTVariableId;
 import net.sourceforge.pmd.lang.java.symbols.JFieldSymbol;
-import net.sourceforge.pmd.lang.java.symbols.JTypeDeclSymbol;
 
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Lee los tipos de un archivo. */
@@ -55,9 +61,13 @@ final class TypeReader {
                 type.isAbstract(),
                 file,
                 type.getReportLocation().getStartLine(),
-                Optional.ofNullable(type.getSuperClassTypeNode()).flatMap(TypeReader::nameOf),
+                Lines.of(type),
+                Optional.ofNullable(type.getSuperClassTypeNode()).flatMap(TypeNames::of),
                 references(),
                 createdCollaborators(),
+                importedPackages(),
+                attributes(),
+                constructors(),
                 methods());
     }
 
@@ -78,8 +88,8 @@ final class TypeReader {
         String outermost = outermost(type.getBinaryName());
         Set<String> names = new HashSet<>();
         for (ASTClassType reference : type.descendants(ASTClassType.class).crossFindBoundaries()) {
-            if (belongsToThisType(reference) && !isPartOfAnnotationOrName(reference)) {
-                nameOf(reference)
+            if (belongsToThisType(reference) && !isNotADependency(reference)) {
+                TypeNames.of(reference)
                         .filter(name -> !isStandard(name))
                         .filter(name -> !outermost(name).equals(outermost))
                         .ifPresent(names::add);
@@ -97,8 +107,10 @@ final class TypeReader {
                 == type;
     }
 
-    private static boolean isPartOfAnnotationOrName(ASTClassType reference) {
+    /** Una interfaz sellada tiene que nombrar a quienes la implementan: no es una elección. */
+    private static boolean isNotADependency(ASTClassType reference) {
         return reference.getParent() instanceof ASTClassType
+                || reference.getParent() instanceof ASTPermitsList
                 || reference.ancestors(ASTAnnotation.class).nonEmpty();
     }
 
@@ -119,10 +131,45 @@ final class TypeReader {
         Stream.concat(fromConstructors, fromFields)
                 .filter(ASTConstructorCall.class::isInstance)
                 .map(value -> ((ASTConstructorCall) value).getTypeNode())
-                .flatMap(created -> nameOf(created).stream())
+                .flatMap(created -> TypeNames.of(created).stream())
                 .filter(name -> !isStandard(name))
                 .forEach(names::add);
         return names;
+    }
+
+    private Set<String> importedPackages() {
+        return type.getRoot()
+                .children(ASTImportDeclaration.class)
+                .toStream()
+                .map(TypeReader::packageOf)
+                .collect(Collectors.toSet());
+    }
+
+    /** En un {@code import static}, o de un tipo anidado, el nombre incluye la clase. */
+    private static String packageOf(ASTImportDeclaration imported) {
+        return Stream.of(imported.getPackageName().split("\\."))
+                .takeWhile(segment -> !Character.isUpperCase(segment.charAt(0)))
+                .collect(Collectors.joining("."));
+    }
+
+    private Map<String, String> attributes() {
+        Map<String, String> attributes = new HashMap<>();
+        for (ASTRecordComponent component :
+                type.children(ASTRecordComponentList.class).children(ASTRecordComponent.class)) {
+            attributes.put(
+                    component.getVarId().getName(), TypeNames.ofOrText(component.getTypeNode()));
+        }
+        for (ASTFieldDeclaration field : type.getDeclarations(ASTFieldDeclaration.class)) {
+            for (ASTVariableId id : field.getVarIds()) {
+                attributes.put(id.getName(), TypeNames.ofOrText(field.getTypeNode()));
+            }
+        }
+        return attributes;
+    }
+
+    private List<MethodModel> constructors() {
+        return type.getDeclarations(ASTConstructorDeclaration.class)
+                .toList(constructor -> new MethodReader(constructor, this::isOwnField).read());
     }
 
     private List<MethodModel> methods() {
@@ -135,13 +182,6 @@ final class TypeReader {
                 && reference.getReferencedSym() instanceof JFieldSymbol field
                 && !field.isStatic()
                 && field.getEnclosingClass().equals(type.getSymbol());
-    }
-
-    private static Optional<String> nameOf(ASTClassType node) {
-        JTypeDeclSymbol symbol = node.getTypeMirror().getSymbol();
-        return symbol instanceof JClassSymbol classSymbol
-                ? Optional.of(classSymbol.getBinaryName())
-                : Optional.empty();
     }
 
     private static boolean isStandard(String name) {

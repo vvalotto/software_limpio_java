@@ -2,29 +2,31 @@ package io.github.vvalotto.softwarelimpio.designreviewer.source;
 
 import io.github.vvalotto.softwarelimpio.designreviewer.model.Body;
 import io.github.vvalotto.softwarelimpio.designreviewer.model.MethodModel;
+import io.github.vvalotto.softwarelimpio.designreviewer.model.ParameterModel;
 
-import net.sourceforge.pmd.lang.java.ast.ASTAssignableExpr.ASTNamedReferenceExpr;
 import net.sourceforge.pmd.lang.java.ast.ASTAssignmentExpression;
 import net.sourceforge.pmd.lang.java.ast.ASTBlock;
 import net.sourceforge.pmd.lang.java.ast.ASTClassType;
 import net.sourceforge.pmd.lang.java.ast.ASTConstructorCall;
+import net.sourceforge.pmd.lang.java.ast.ASTExecutableDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTExpression;
 import net.sourceforge.pmd.lang.java.ast.ASTExpressionStatement;
 import net.sourceforge.pmd.lang.java.ast.ASTFormalParameter;
-import net.sourceforge.pmd.lang.java.ast.ASTMethodCall;
 import net.sourceforge.pmd.lang.java.ast.ASTMethodDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTReturnStatement;
 import net.sourceforge.pmd.lang.java.ast.ASTStatement;
-import net.sourceforge.pmd.lang.java.ast.ASTThisExpression;
 import net.sourceforge.pmd.lang.java.ast.ASTThrowStatement;
 import net.sourceforge.pmd.lang.java.ast.ASTType;
+import net.sourceforge.pmd.lang.java.ast.ModifierOwner.Visibility;
+import net.sourceforge.pmd.lang.java.ast.QualifiableExpression;
+import net.sourceforge.pmd.lang.java.metrics.JavaMetrics;
+import net.sourceforge.pmd.lang.metrics.MetricsUtil;
 
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
-/** Lee un método. */
+/** Lee un método o un constructor. */
 final class MethodReader {
 
     private static final Set<String> REFUSALS =
@@ -33,10 +35,10 @@ final class MethodReader {
                     "NotImplementedException",
                     "NotImplementedError");
 
-    private final ASTMethodDeclaration method;
+    private final ASTExecutableDeclaration method;
     private final Predicate<ASTExpression> isOwnField;
 
-    MethodReader(ASTMethodDeclaration method, Predicate<ASTExpression> isOwnField) {
+    MethodReader(ASTExecutableDeclaration method, Predicate<ASTExpression> isOwnField) {
         this.method = method;
         this.isOwnField = isOwnField;
     }
@@ -46,19 +48,49 @@ final class MethodReader {
                 method.getName(),
                 method.getFormalParameters()
                         .children(ASTFormalParameter.class)
-                        .toList(parameter -> simpleName(parameter.getTypeNode())),
+                        .toList(MethodReader::parameter),
+                returnType(),
                 method.getReportLocation().getStartLine(),
                 method.isStatic(),
+                method.getVisibility() == Visibility.V_PUBLIC,
+                isOverride(),
                 isAccessor(),
                 body(),
-                fields(),
-                calls());
+                Lines.of(method),
+                method.getBody() == null ? 0 : MetricsUtil.computeMetric(JavaMetrics.CYCLO, method),
+                new UsageReader(method, isOwnField).read());
+    }
+
+    private static ParameterModel parameter(ASTFormalParameter parameter) {
+        ASTType type = parameter.getTypeNode();
+        return new ParameterModel(
+                parameter.getVarId().getName(),
+                simpleName(type),
+                TypeNames.ofOrText(type),
+                TypeNames.text(type),
+                parameter.isVarargs(),
+                (int)
+                        parameter.getVarId().getLocalUsages().stream()
+                                .filter(use ->
+                                        use.getParent() instanceof QualifiableExpression access
+                                                && access.getQualifier() == use)
+                                .count());
     }
 
     private static String simpleName(ASTType type) {
         return type instanceof ASTClassType classType
                 ? classType.getSimpleName()
-                : type.getText().toString();
+                : TypeNames.text(type);
+    }
+
+    private String returnType() {
+        return method instanceof ASTMethodDeclaration declaration
+                ? TypeNames.ofOrText(declaration.getResultTypeNode())
+                : method.getName();
+    }
+
+    private boolean isOverride() {
+        return method instanceof ASTMethodDeclaration declaration && (declaration.isOverride());
     }
 
     private Body body() {
@@ -81,7 +113,8 @@ final class MethodReader {
     private boolean isAccessor() {
         List<ASTStatement> statements =
                 method.getBody() == null ? List.of() : method.getBody().toList();
-        return statements.size() == 1
+        return method instanceof ASTMethodDeclaration
+                && statements.size() == 1
                 && (isGetter(statements.get(0)) || isSetter(statements.get(0)));
     }
 
@@ -97,25 +130,5 @@ final class MethodReader {
                 && expression.getExpr() instanceof ASTAssignmentExpression assignment
                 && !assignment.isCompound()
                 && isOwnField.test(assignment.getLeftOperand());
-    }
-
-    private Set<String> fields() {
-        return method.descendants(ASTNamedReferenceExpr.class)
-                .crossFindBoundaries()
-                .toStream()
-                .filter(isOwnField)
-                .map(ASTNamedReferenceExpr::getName)
-                .collect(Collectors.toSet());
-    }
-
-    private Set<String> calls() {
-        return method.descendants(ASTMethodCall.class)
-                .crossFindBoundaries()
-                .toStream()
-                .filter(call ->
-                        call.getQualifier() == null
-                                || call.getQualifier() instanceof ASTThisExpression)
-                .map(call -> call.getMethodName() + "/" + call.getArguments().size())
-                .collect(Collectors.toSet());
     }
 }

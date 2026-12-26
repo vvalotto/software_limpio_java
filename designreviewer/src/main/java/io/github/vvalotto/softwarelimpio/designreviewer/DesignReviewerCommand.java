@@ -76,6 +76,7 @@ public final class DesignReviewerCommand implements Callable<Integer> {
             out.println(DesignJson.render(report, LocalDateTime.now()));
         } else {
             out.print(TextReport.render("DesignReviewer", report));
+            out.print(DesignSummary.render(report));
             if (!report.withSeverity(Severity.CRITICAL).isEmpty()) {
                 out.println("Modo aviso: los hallazgos críticos todavía no bloquean.");
             }
