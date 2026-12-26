@@ -6,6 +6,7 @@ import io.github.vvalotto.softwarelimpio.core.SourceFiles;
 import io.github.vvalotto.softwarelimpio.core.TextReport;
 import io.github.vvalotto.softwarelimpio.core.cli.BaselineOptions;
 import io.github.vvalotto.softwarelimpio.core.cli.CommonOptions;
+import io.github.vvalotto.softwarelimpio.core.cli.Version;
 
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -25,7 +26,7 @@ import java.util.concurrent.Callable;
 @Command(
         name = "codeguard",
         mixinStandardHelpOptions = true,
-        version = "CodeGuard para Java 0.1.0",
+        versionProvider = Version.class,
         description = "Revisa código Java y advierte sobre problemas de calidad. Nunca bloquea.",
         exitCodeListHeading = "%nCódigos de salida:%n",
         exitCodeList = {

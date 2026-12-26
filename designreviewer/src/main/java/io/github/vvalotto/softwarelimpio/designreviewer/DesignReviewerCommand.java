@@ -6,6 +6,7 @@ import io.github.vvalotto.softwarelimpio.core.SourceFiles;
 import io.github.vvalotto.softwarelimpio.core.TextReport;
 import io.github.vvalotto.softwarelimpio.core.cli.BaselineOptions;
 import io.github.vvalotto.softwarelimpio.core.cli.CommonOptions;
+import io.github.vvalotto.softwarelimpio.core.cli.Version;
 
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -22,7 +23,7 @@ import java.util.concurrent.Callable;
 @Command(
         name = "designreviewer",
         mixinStandardHelpOptions = true,
-        version = "DesignReviewer para Java 0.1.0",
+        versionProvider = Version.class,
         description =
                 "Revisa el diseño de código Java. Solo avisa, salvo que la configuración active el"
                         + " bloqueo con block = true.",

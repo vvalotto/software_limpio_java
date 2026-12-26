@@ -2,7 +2,9 @@
 
 Control de calidad automatizado para Java en tres niveles: código (CodeGuard), diseño (DesignReviewer) y arquitectura (ArchitectAnalyst). Principios fundamentales y métricas objetivas para evaluar software en la era de la IA. Versión Java de [software_limpio](https://github.com/vvalotto/software_limpio).
 
-> **Estado:** etapa 6 de 7. Los tres agentes funcionan. Falta publicarlos para que se puedan usar sin compilar este repositorio.
+> **Estado:** etapa 7 de 7. Los tres agentes funcionan. Falta publicar la primera versión: hasta entonces hay que compilar este repositorio.
+
+Para usarlo en un proyecto propio, seguí la [guía paso a paso](docs/guias/usar-en-un-proyecto.md).
 
 | Agente | Momento | Política |
 | --- | --- | --- |
@@ -241,8 +243,10 @@ cli = "leaf"
 | `codeguard`, `designreviewer`, `architectanalyst` | Un módulo por agente |
 | `acceptance-tests` | Pruebas de los agentes contra el proyecto de ejemplo |
 | `examples/sample-project` | Proyecto con [defectos conocidos](examples/sample-project/README.md) |
+| `docs/guias` | [Guía para usarlo en un proyecto](docs/guias/usar-en-un-proyecto.md) |
+| `licenses` | Licencias de las bibliotecas incluidas en los ejecutables |
 | `docs/decisiones` | [Registro de decisiones](docs/decisiones/README.md) |
 
 ## Licencia
 
-[MIT](LICENSE)
+[MIT](LICENSE). Los ejecutables incluyen bibliotecas con [sus propias licencias](licenses/LEEME.txt).
