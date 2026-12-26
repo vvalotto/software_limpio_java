@@ -69,6 +69,14 @@ class ExpectedDefectsCatalogTest {
         return PLANNED_CHECKS.get(agent);
     }
 
+    /** Defectos de esas verificaciones, como {@code verificación en archivo}. */
+    static Set<String> expected(String agent, Set<String> checks) throws IOException {
+        return catalog().stream()
+                .filter(defect -> defect.agent().equals(agent) && checks.contains(defect.check()))
+                .map(defect -> defect.check() + " en " + Path.of(defect.file()).getFileName())
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
     static List<ExpectedDefect> catalog() throws IOException {
         return Files.readAllLines(SAMPLE.resolve("defectos-esperados.csv")).stream()
                 .skip(1)

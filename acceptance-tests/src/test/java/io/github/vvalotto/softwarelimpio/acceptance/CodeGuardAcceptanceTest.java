@@ -39,7 +39,9 @@ class CodeGuardAcceptanceTest {
 
         assertTrue(report.isComplete(), () -> report.failures().toString());
         assertEquals(List.of("spelling"), report.checksSkipped());
-        assertEquals(expected(Set.copyOf(report.checksRun())), found(report.findings()));
+        assertEquals(
+                ExpectedDefectsCatalogTest.expected("codeguard", Set.copyOf(report.checksRun())),
+                found(report.findings()));
         assertEquals(
                 ExpectedDefectsCatalogTest.plannedChecks("codeguard"), codeGuard.availableChecks());
     }
@@ -67,7 +69,7 @@ class CodeGuardAcceptanceTest {
                                 Optional.empty());
 
         assertEquals(
-                expected(Set.of("spelling")),
+                ExpectedDefectsCatalogTest.expected("codeguard", Set.of("spelling")),
                 found(
                         report.findings().stream()
                                 .filter(finding -> finding.check().equals("spelling"))
@@ -106,14 +108,6 @@ class CodeGuardAcceptanceTest {
         } catch (IOException e) {
             return false;
         }
-    }
-
-    private static Set<String> expected(Set<String> implemented) throws IOException {
-        return ExpectedDefectsCatalogTest.catalog().stream()
-                .filter(defect ->
-                        defect.agent().equals("codeguard") && implemented.contains(defect.check()))
-                .map(defect -> defect.check() + " en " + Path.of(defect.file()).getFileName())
-                .collect(Collectors.toSet());
     }
 
     private static Set<String> found(List<Finding> findings) {
