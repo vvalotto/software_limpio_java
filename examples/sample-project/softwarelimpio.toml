@@ -1,10 +1,17 @@
-# Límites estrictos, los de la versión Python: permiten mostrar cada defecto con un ejemplo corto.
+# Límites estrictos, los de la versión Python o menores: permiten mostrar cada defecto con un ejemplo corto.
 [designreviewer]
 max_cbo = 5
 max_wmc = 20
 max_fan_out = 7
 max_god_object_lines = 300
 max_method_lines = 20
+
+[architectanalyst]
+max_instability = 0.7
+max_distance_warning = 0.3
+max_distance_critical = 0.5
+min_relational_cohesion = 1.5
+max_package_classes = 20
 
 # Reglas de capas del ejemplo: cada capa y las capas de las que puede depender.
 [architectanalyst.layers]

@@ -14,7 +14,7 @@ La versión Python mide módulos y agrupa por profundidad de carpeta. En Java la
 - Un ciclo es un grupo de paquetes que dependen unos de otros. Se informa una vez, con el recorrido más corto como ejemplo.
 - Un paquete aislado no tiene inestabilidad ni distancia. En Python su distancia da 1, crítica.
 - Si falta compilar algo no se mide nada, y el comando termina con código 3.
-- Los límites son los de la versión Python hasta medirlos en proyectos Java.
+- Los límites son los de la versión Python hasta medirlos en proyectos Java. Los reemplaza la [0013](0013-limites-de-arquitectura.md).
 
 ## Consecuencias
 

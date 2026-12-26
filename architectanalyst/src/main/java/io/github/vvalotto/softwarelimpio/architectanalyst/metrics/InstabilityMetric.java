@@ -32,6 +32,11 @@ public final class InstabilityMetric implements ArchitectureMetric {
 
     private MetricResult regular(PackageModel each, double max) {
         double value = each.instability().getAsDouble();
+        if (each.afferent() == 0) {
+            // Vale 1 por definición y no arrastra a nadie: es lo normal en un punto de entrada.
+            return Reading.of(id(), "I", each.name(), value)
+                    .say("Inestabilidad %.2f: nadie lo usa", value);
+        }
         return Reading.of(id(), "I", each.name(), value)
                 .atMost(max)
                 .say(

@@ -37,7 +37,6 @@ class ArchitectAnalystAcceptanceTest {
                     "distance en arquitectura.agenda",
                     "distance en arquitectura.facturacion",
                     "distance en arquitectura.infraestructura",
-                    "instability en arquitectura.dominio",
                     "relational_cohesion en arquitectura.catalogo",
                     "relational_cohesion en codigo",
                     "relational_cohesion en diseno",
