@@ -11,9 +11,10 @@ public class CajaYTermometro {
         saldo += importe;
     }
 
-    /** Resta dinero de la caja. */
-    public void pagar(int importe) {
+    /** Resta dinero de la caja y devuelve lo que queda. */
+    public int pagar(int importe) {
         saldo -= importe;
+        return saldo;
     }
 
     /** Sube la temperatura. */

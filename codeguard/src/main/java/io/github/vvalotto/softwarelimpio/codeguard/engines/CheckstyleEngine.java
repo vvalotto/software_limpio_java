@@ -26,10 +26,12 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 
-/** Verificación de estilo con Checkstyle. */
+/** Verificaciones de estilo y de Javadoc con Checkstyle. */
 public final class CheckstyleEngine implements CheckEngine {
 
     private static final String STYLE = "style";
+    private static final String JAVADOC = "javadoc";
+    private static final String JAVADOC_PACKAGE = ".checks.javadoc.";
     private static final Set<String> UNREADABLE_FILE_KEYS =
             Set.of(TreeWalker.PARSE_EXCEPTION_MSG, Checker.EXCEPTION_MSG);
 
@@ -40,7 +42,7 @@ public final class CheckstyleEngine implements CheckEngine {
 
     @Override
     public List<CheckInfo> checks() {
-        return List.of(new CheckInfo(STYLE, 2));
+        return List.of(new CheckInfo(STYLE, 2), new CheckInfo(JAVADOC, 3));
     }
 
     @Override
@@ -54,7 +56,7 @@ public final class CheckstyleEngine implements CheckEngine {
             checker.configure(
                     ConfigurationLoader.loadConfiguration(
                             new InputSource(
-                                    CheckstyleEngine.class.getResourceAsStream("style.xml")),
+                                    CheckstyleEngine.class.getResourceAsStream("checkstyle.xml")),
                             new PropertiesExpander(properties),
                             ConfigurationLoader.IgnoredModulesOptions.OMIT));
             checker.addListener(collector);
@@ -64,7 +66,11 @@ public final class CheckstyleEngine implements CheckEngine {
         } finally {
             checker.destroy();
         }
-        return new EngineResult(collector.findings, collector.failures);
+        return new EngineResult(
+                collector.findings.stream()
+                        .filter(finding -> checks.contains(finding.check()))
+                        .toList(),
+                collector.failures);
     }
 
     private static final class Collector implements AuditListener {
@@ -82,12 +88,16 @@ public final class CheckstyleEngine implements CheckEngine {
             } else {
                 findings.add(
                         new Finding(
-                                STYLE,
+                                checkOf(event),
                                 Severity.WARNING,
                                 event.getMessage(),
                                 file,
                                 event.getLine()));
             }
+        }
+
+        private static String checkOf(AuditEvent event) {
+            return event.getSourceName().contains(JAVADOC_PACKAGE) ? JAVADOC : STYLE;
         }
 
         @Override

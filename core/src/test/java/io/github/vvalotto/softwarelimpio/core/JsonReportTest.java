@@ -42,6 +42,7 @@ class JsonReportTest {
                         "timestamp",
                         "complete",
                         "total_issues",
+                        "known_issues",
                         "errors",
                         "warnings",
                         "infos"),
@@ -77,6 +78,7 @@ class JsonReportTest {
                         List.of("style"),
                         List.of("complexity"),
                         findings,
+                        0,
                         failures,
                         Duration.ofMillis(1236));
         return new ObjectMapper().readTree(JsonReport.render(report, NOW));

@@ -105,8 +105,9 @@ public class AdministradorDeTodo {
         operaciones++;
     }
 
-    /** Registra la operación cerrarDia. */
-    public void cerrarDia() {
+    /** Registra la operación cerrarDia y devuelve el total. */
+    public int cerrarDia() {
         operaciones++;
+        return operaciones;
     }
 }

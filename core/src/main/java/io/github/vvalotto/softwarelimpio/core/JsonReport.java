@@ -14,7 +14,8 @@ import java.util.stream.Collectors;
 /**
  * Reporte JSON con la misma estructura que la versión Python.
  *
- * <p>Agrega dos datos que allí no existen: {@code summary.complete} y {@code failures}.
+ * <p>Agrega tres datos que allí no existen: {@code summary.complete}, {@code summary.known_issues}
+ * y {@code failures}.
  */
 public final class JsonReport {
 
@@ -62,6 +63,7 @@ public final class JsonReport {
         summary.put("timestamp", timestamp.toString());
         summary.put("complete", report.isComplete());
         summary.put("total_issues", report.findings().size());
+        summary.put("known_issues", report.known());
         summary.put("errors", report.withSeverity(Severity.ERROR).size());
         summary.put("warnings", report.withSeverity(Severity.WARNING).size());
         summary.put("infos", report.withSeverity(Severity.INFO).size());

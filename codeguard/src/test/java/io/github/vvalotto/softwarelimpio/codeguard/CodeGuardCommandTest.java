@@ -1,6 +1,7 @@
 package io.github.vvalotto.softwarelimpio.codeguard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -26,9 +27,10 @@ class CodeGuardCommandTest {
 
     @Test
     void warnsAboveTheMaximumComplexityButNotAtIt() throws IOException {
+        write("softwarelimpio.toml", "[codeguard.checks]\ncognitive_complexity = false\n");
         write(
                 "A.java",
-                "class A {\n"
+                "class A {\n    int cuenta;\n\n"
                         + method("justo", 10)
                         + method("pasado", 11)
                         + method("grave", 21)
@@ -55,7 +57,7 @@ class CodeGuardCommandTest {
                         + "max_line_length = 40\n"
                         + "raro = 1\n"
                         + "[codeguard.checks]\n"
-                        + "imports = true\n");
+                        + "tipos = true\n");
         Path file = write("src/A.java", "class A {\n    // " + "x".repeat(50) + "\n}\n");
 
         JsonNode results = json(file.toString()).get("results");
@@ -64,7 +66,7 @@ class CodeGuardCommandTest {
         assertEquals("style", results.get(0).get("check").asText());
         assertEquals(2, results.get(0).get("line").asInt());
         assertTrue(err.toString().contains("'raro'"));
-        assertTrue(err.toString().contains("'checks.imports'"));
+        assertTrue(err.toString().contains("'checks.tipos'"));
     }
 
     @Test
@@ -90,7 +92,12 @@ class CodeGuardCommandTest {
 
     @Test
     void everyToolReportsThePathAsRequested() throws IOException {
-        Path file = write("A.java", "class A {\n    int Malo;\n" + method("largo", 11) + "}\n");
+        Path file =
+                write(
+                        "A.java",
+                        "class A {\n    int Malo;\n    int cuenta;\n"
+                                + method("largo", 11)
+                                + "}\n");
         Path relative = Path.of("").toAbsolutePath().relativize(file);
 
         JsonNode results = json(relative.toString()).get("results");
@@ -98,6 +105,32 @@ class CodeGuardCommandTest {
         assertEquals(2, results.size());
         assertEquals(relative.toString(), results.get(0).get("file").asText());
         assertEquals(relative.toString(), results.get(1).get("file").asText());
+    }
+
+    @Test
+    void theBaselineHidesOnlyWhatWasAlreadyThere() throws IOException {
+        write("src/A.java", "class A {\n    int Viejo;\n}\n");
+        assertEquals(0, execute("--update-baseline", root.toString()));
+        assertTrue(Files.isRegularFile(root.resolve("codeguard-baseline.json")));
+        out.getBuffer().setLength(0);
+
+        write("src/A.java", "class A {\n    int limpio;\n    int Viejo;\n    int Nuevo;\n}\n");
+        JsonNode json = json(root.resolve("src").toString());
+
+        assertEquals(1, json.get("results").size());
+        assertEquals(4, json.at("/results/0/line").asInt());
+        assertEquals(1, json.at("/summary/known_issues").asInt());
+    }
+
+    @Test
+    void doesNotSaveABaselineOfAnIncompleteAnalysis() throws IOException {
+        write("Roto.java", "class Roto {{{\n");
+        Path baseline = root.resolve("b.json");
+
+        assertEquals(
+                2,
+                execute("--update-baseline", "--baseline", baseline.toString(), root.toString()));
+        assertFalse(Files.exists(baseline));
     }
 
     @Test
@@ -113,6 +146,9 @@ class CodeGuardCommandTest {
         assertEquals(2, execute(root.resolve("no-existe").toString()));
         assertEquals(2, execute("--config", config.toString(), root.toString()));
         assertEquals(2, execute("--config", root.resolve("nada.toml").toString(), root.toString()));
+        assertEquals(2, execute("--baseline", config.toString(), root.toString()));
+        assertEquals(
+                2, execute("--baseline", root.resolve("nada.json").toString(), root.toString()));
         assertEquals(2, execute("--time-budget", "0", root.toString()));
         assertEquals(2, execute("--analysis-type", "otro", root.toString()));
     }
@@ -137,7 +173,7 @@ class CodeGuardCommandTest {
 
     private static String method(String name, int complexity) {
         return IntStream.range(1, complexity)
-                .mapToObj(i -> "        if (a == " + i + ") {\n            a++;\n        }\n")
+                .mapToObj(i -> "        if (a == " + i + ") {\n            cuenta++;\n        }\n")
                 .collect(Collectors.joining("", "    void " + name + "(int a) {\n", "    }\n"));
     }
 }

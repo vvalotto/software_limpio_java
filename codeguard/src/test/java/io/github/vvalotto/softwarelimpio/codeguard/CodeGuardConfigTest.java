@@ -31,7 +31,9 @@ class CodeGuardConfigTest {
                         """
                         [codeguard]
                         max_cyclomatic_complexity = 7
+                        max_cognitive_complexity = 8
                         max_line_length = 120
+                        spelling_ignore_words = ["clases"]
                         exclude_patterns = ["vendor"]
                         max_pylint = 3
                         [codeguard.checks]
@@ -39,10 +41,13 @@ class CodeGuardConfigTest {
                         """);
 
         assertEquals(7, config.maxCyclomaticComplexity());
+        assertEquals(8, config.maxCognitiveComplexity());
+        assertEquals(List.of("clases"), config.spellingIgnoreWords());
+        assertFalse(config.isEnabled(new CheckInfo("spelling", 5, false)));
         assertEquals(120, config.maxLineLength());
         assertEquals(List.of("vendor"), config.excludePatterns());
-        assertFalse(config.isEnabled("style"));
-        assertTrue(config.isEnabled("complexity"));
+        assertFalse(config.isEnabled(new CheckInfo("style", 1)));
+        assertTrue(config.isEnabled(new CheckInfo("complexity", 1)));
         assertEquals(Set.of("max_pylint"), config.unknownKeys());
     }
 

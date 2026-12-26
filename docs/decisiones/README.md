@@ -7,5 +7,6 @@
 | [0003](0003-bloqueo-despues-de-calibrar.md) | No bloquear pull requests hasta calibrar |
 | [0004](0004-modulos-por-agente.md) | Un módulo Maven por agente |
 | [0005](0005-un-motor-por-herramienta.md) | Un motor por herramienta, no una clase por verificación |
+| [0006](0006-codeguard-completo.md) | Qué corre CodeGuard en cada commit |
 
 Cada decisión nueva se agrega en un archivo numerado con cuatro partes: fecha y estado, contexto, decisión y consecuencias.

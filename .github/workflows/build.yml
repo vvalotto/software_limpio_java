@@ -19,6 +19,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      # Sin codespell, la prueba de ortografía se omite.
+      - name: Instalar codespell
+        run: pipx install codespell==2.4.3
       - name: Compilar y probar
         run: ./mvnw --batch-mode --no-transfer-progress verify
       - name: Compilar el proyecto de ejemplo
