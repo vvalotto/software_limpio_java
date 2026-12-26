@@ -4,6 +4,7 @@ import io.github.vvalotto.softwarelimpio.core.Finding;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignAnalyzer;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignFinding;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignReviewerConfig;
+import io.github.vvalotto.softwarelimpio.designreviewer.Limit;
 import io.github.vvalotto.softwarelimpio.designreviewer.model.ProjectModel;
 import io.github.vvalotto.softwarelimpio.designreviewer.model.TypeModel;
 
@@ -20,8 +21,8 @@ public final class CouplingAnalyzer implements DesignAnalyzer {
     @Override
     public List<Finding> analyze(ProjectModel project, DesignReviewerConfig config) {
         return project.types().stream()
-                .filter(type -> type.references().size() > config.maxCbo())
-                .map(type -> finding(type, config.maxCbo()))
+                .filter(type -> type.references().size() > config.limit(Limit.MAX_CBO))
+                .map(type -> finding(type, config.limit(Limit.MAX_CBO)))
                 .toList();
     }
 

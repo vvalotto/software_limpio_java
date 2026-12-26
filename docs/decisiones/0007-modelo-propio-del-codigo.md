@@ -14,6 +14,6 @@ PMD lee el código una vez y un solo paquete, `source`, lo convierte en un model
 ## Consecuencias
 
 - Solo el paquete `source` conoce PMD.
-- No hace falta compilar el proyecto analizado para estas cinco verificaciones.
+- No hace falta compilar el proyecto analizado para las verificaciones que usan el modelo.
 - Sin compilar, de una clase del mismo paquete solo se conoce el nombre simple. El modelo la busca primero en ese paquete.
 - Un análisis incompleto termina con código 3, distinto del que se usará para bloquear.

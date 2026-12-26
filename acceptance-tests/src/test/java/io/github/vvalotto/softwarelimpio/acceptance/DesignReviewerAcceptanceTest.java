@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -22,20 +24,36 @@ class DesignReviewerAcceptanceTest {
 
     private static final Path SOURCES = ExpectedDefectsCatalogTest.SAMPLE.resolve("src/main/java");
 
+    /** Defectos reales que son consecuencia de otro del catálogo o de otro agente. */
+    private static final Set<String> SIDE_EFFECTS =
+            Set.of(
+                    "wmc en AdministradorDeTodo.java",
+                    "long_method en ClasificadorDeEdad.java",
+                    "circular_dependencies en Consultorio.java",
+                    "circular_dependencies en Factura.java",
+                    "circular_dependencies en Reserva.java",
+                    "law_of_demeter en AplicacionClinica.java");
+
     @Test
-    @DisplayName("Encuentra cada defecto de las verificaciones ya implementadas, y ninguno de más")
+    @DisplayName("Encuentra cada defecto de diseño del catálogo y ninguno inesperado")
     void findsExactlyTheExpectedDefects() throws IOException {
+        // SpotBugs necesita el ejemplo compilado; tiene su propia prueba.
+        DesignReviewerConfig config =
+                new DesignReviewerConfig(Map.of(), List.of(), Map.of("spotbugs", false), Set.of());
         AnalysisReport report =
-                new DesignReviewer(DesignReviewerConfig.defaults())
-                        .run(SourceFiles.collect(List.of(SOURCES), List.of()));
+                new DesignReviewer(config).run(SourceFiles.collect(List.of(SOURCES), List.of()));
 
         assertTrue(report.isComplete(), () -> report.failures().toString());
         assertEquals(
-                Set.of("cbo", "lcom", "refused_bequest", "fat_interface", "concrete_dependency"),
+                ExpectedDefectsCatalogTest.plannedChecks("designreviewer"),
                 Set.copyOf(report.checksRun()));
+        Set<String> expected =
+                new HashSet<>(
+                        ExpectedDefectsCatalogTest.expected(
+                                "designreviewer", Set.copyOf(report.checksRun())));
+        expected.addAll(SIDE_EFFECTS);
         assertEquals(
-                ExpectedDefectsCatalogTest.expected(
-                        "designreviewer", Set.copyOf(report.checksRun())),
+                expected,
                 report.findings().stream()
                         .map(finding -> finding.check() + " en " + finding.file().getFileName())
                         .collect(Collectors.toSet()));

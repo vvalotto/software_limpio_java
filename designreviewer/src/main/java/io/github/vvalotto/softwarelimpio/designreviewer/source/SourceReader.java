@@ -49,7 +49,11 @@ public final class SourceReader {
                                             "PMD",
                                             Optional.of(
                                                     Path.of(error.getFileId().getOriginalPath())),
-                                            "No se pudo leer el archivo"))
+                                            "No se pudo leer el archivo: "
+                                                    + error.getMsg()
+                                                            .lines()
+                                                            .findFirst()
+                                                            .orElse("")))
                             .toList());
         }
     }

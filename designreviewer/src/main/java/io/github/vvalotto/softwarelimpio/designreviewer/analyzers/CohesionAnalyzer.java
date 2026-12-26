@@ -4,6 +4,7 @@ import io.github.vvalotto.softwarelimpio.core.Finding;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignAnalyzer;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignFinding;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignReviewerConfig;
+import io.github.vvalotto.softwarelimpio.designreviewer.Limit;
 import io.github.vvalotto.softwarelimpio.designreviewer.model.MethodModel;
 import io.github.vvalotto.softwarelimpio.designreviewer.model.ProjectModel;
 import io.github.vvalotto.softwarelimpio.designreviewer.model.TypeKind;
@@ -25,8 +26,6 @@ import java.util.Set;
  */
 public final class CohesionAnalyzer implements DesignAnalyzer {
 
-    private static final Set<String> OBJECT_METHODS =
-            Set.of("equals/1", "hashCode/0", "toString/0");
     private static final double EFFORT_PER_GROUP = 1.5;
 
     @Override
@@ -36,7 +35,7 @@ public final class CohesionAnalyzer implements DesignAnalyzer {
 
     @Override
     public List<Finding> analyze(ProjectModel project, DesignReviewerConfig config) {
-        int max = config.maxLcom();
+        int max = config.limit(Limit.MAX_LCOM);
         List<Finding> findings = new ArrayList<>();
         for (TypeModel type : project.types()) {
             List<Group> groups = type.kind() == TypeKind.CLASS ? groups(type) : List.of();
@@ -62,7 +61,7 @@ public final class CohesionAnalyzer implements DesignAnalyzer {
         List<Group> singles =
                 type.methods().stream()
                         .filter(method -> !method.isStatic())
-                        .filter(method -> !OBJECT_METHODS.contains(method.callName()))
+                        .filter(method -> !method.isObjectMethod())
                         .map(Group::new)
                         .toList();
         return join(singles).stream().filter(Group::isRelevant).toList();
@@ -95,8 +94,8 @@ public final class CohesionAnalyzer implements DesignAnalyzer {
 
         Group(MethodModel method) {
             methods.put(method.callName(), method);
-            fields.addAll(method.fields());
-            calls.addAll(method.calls());
+            fields.addAll(method.usage().fields());
+            calls.addAll(method.usage().calls());
         }
 
         boolean touches(Group other) {

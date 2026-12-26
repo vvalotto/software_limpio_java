@@ -1,5 +1,6 @@
 package io.github.vvalotto.softwarelimpio.designreviewer.model;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -45,5 +46,20 @@ public final class ProjectModel {
         List<TypeModel> candidates =
                 types.stream().filter(type -> type.simpleName().equals(name)).toList();
         return candidates.size() == 1 ? Optional.of(candidates.get(0)) : Optional.empty();
+    }
+
+    /** Ancestros que son del proyecto, del más cercano al más lejano. */
+    public List<TypeModel> ancestors(TypeModel type) {
+        List<TypeModel> ancestors = new ArrayList<>();
+        Optional<TypeModel> parent = parentOf(type);
+        while (parent.isPresent() && !ancestors.contains(parent.get())) {
+            ancestors.add(parent.get());
+            parent = parentOf(parent.get());
+        }
+        return ancestors;
+    }
+
+    private Optional<TypeModel> parentOf(TypeModel type) {
+        return type.superclass().flatMap(name -> find(name, type));
     }
 }

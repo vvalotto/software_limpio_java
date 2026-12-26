@@ -34,6 +34,8 @@
     <jackson.version>2.23.1</jackson.version>
     <pmd.version>7.30.0</pmd.version>
     <checkstyle.version>14.5.0</checkstyle.version>
+    <spotbugs.version>4.10.5</spotbugs.version>
+    <findsecbugs.version>1.14.0</findsecbugs.version>
     <picocli.version>4.7.7</picocli.version>
     <!-- La que usa PMD. Checkstyle trae la 13, con la que fallan las reglas XPath de PMD. -->
     <saxon.version>12.10</saxon.version>
@@ -94,6 +96,18 @@
         </exclusions>
       </dependency>
       <dependency>
+        <groupId>com.github.spotbugs</groupId>
+        <artifactId>spotbugs</artifactId>
+        <version>${spotbugs.version}</version>
+        <exclusions>
+          <!-- Solo escribe registros; usamos slf4j-nop. -->
+          <exclusion>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+      <dependency>
         <groupId>info.picocli</groupId>
         <artifactId>picocli</artifactId>
         <version>${picocli.version}</version>
@@ -122,6 +136,10 @@
         <plugin>
           <artifactId>maven-resources-plugin</artifactId>
           <version>3.5.0</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <version>3.9.0</version>
         </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>

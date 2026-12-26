@@ -1,5 +1,17 @@
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.CircularDependencyAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.ClassComplexityAnalyzer
 io.github.vvalotto.softwarelimpio.designreviewer.analyzers.CohesionAnalyzer
 io.github.vvalotto.softwarelimpio.designreviewer.analyzers.ConcreteDependencyAnalyzer
 io.github.vvalotto.softwarelimpio.designreviewer.analyzers.CouplingAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.DataClumpsAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.FanOutAnalyzer
 io.github.vvalotto.softwarelimpio.designreviewer.analyzers.FatInterfaceAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.FeatureEnvyAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.GodObjectAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.InheritanceDepthAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.LawOfDemeterAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.LongMethodAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.LongParameterListAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.PrimitiveObsessionAnalyzer
 io.github.vvalotto.softwarelimpio.designreviewer.analyzers.RefusedBequestAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.bytecode.SpotBugsAnalyzer

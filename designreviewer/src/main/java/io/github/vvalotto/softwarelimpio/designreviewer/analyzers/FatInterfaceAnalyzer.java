@@ -4,6 +4,7 @@ import io.github.vvalotto.softwarelimpio.core.Finding;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignAnalyzer;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignFinding;
 import io.github.vvalotto.softwarelimpio.designreviewer.DesignReviewerConfig;
+import io.github.vvalotto.softwarelimpio.designreviewer.Limit;
 import io.github.vvalotto.softwarelimpio.designreviewer.SolidPrinciple;
 import io.github.vvalotto.softwarelimpio.designreviewer.model.Body;
 import io.github.vvalotto.softwarelimpio.designreviewer.model.ProjectModel;
@@ -23,7 +24,7 @@ public final class FatInterfaceAnalyzer implements DesignAnalyzer {
 
     @Override
     public List<Finding> analyze(ProjectModel project, DesignReviewerConfig config) {
-        int max = config.maxAbstractMethods();
+        int max = config.limit(Limit.MAX_ABSTRACT_METHODS);
         List<Finding> findings = new ArrayList<>();
         for (TypeModel type : project.types()) {
             int count = abstractMethods(type);
