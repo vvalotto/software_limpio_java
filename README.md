@@ -2,7 +2,7 @@
 
 Control de calidad automatizado para Java en tres niveles: código (CodeGuard), diseño (DesignReviewer) y arquitectura (ArchitectAnalyst). Principios fundamentales y métricas objetivas para evaluar software en la era de la IA. Versión Java de [software_limpio](https://github.com/vvalotto/software_limpio).
 
-> **Estado:** etapa 7 de 7. Los tres agentes funcionan. Falta publicar la primera versión: hasta entonces hay que compilar este repositorio.
+> **Estado:** etapa 7 de 7. Los tres agentes funcionan y se descargan desde la [página de versiones](https://github.com/vvalotto/software_limpio_java/releases). Faltan el plugin de Maven y la publicación en Maven Central.
 
 Para usarlo en un proyecto propio, seguí la [guía paso a paso](docs/guias/usar-en-un-proyecto.md).
 
