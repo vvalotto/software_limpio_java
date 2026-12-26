@@ -88,7 +88,7 @@ public final class PrimitiveObsessionAnalyzer implements DesignAnalyzer {
                                         ("'%s' recibe %d valores de tipo %s, que se pueden"
                                                         + " intercambiar por error: %s.")
                                                 .formatted(
-                                                        Names.of(type, method),
+                                                        type.nameOf(method),
                                                         entry.getValue().size(),
                                                         entry.getKey(),
                                                         String.join(", ", entry.getValue()))))
@@ -103,12 +103,11 @@ public final class PrimitiveObsessionAnalyzer implements DesignAnalyzer {
                                 .measured(1, 0)
                                 .suggest(
                                         "Conviene reemplazarlo por un record con campos"
-                                            + " explícitos.",
+                                                + " explícitos.",
                                         EFFORT_FOR_MAP)
                                 .say(
                                         "'%s' recibe un mapa sin estructura en '%s'."
-                                                .formatted(
-                                                        Names.of(type, method), parameter.name())))
+                                                .formatted(type.nameOf(method), parameter.name())))
                 .toList();
     }
 

@@ -29,6 +29,12 @@
       <artifactId>software-limpio-designreviewer</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- DesignReviewer lo revisa ya compilado. -->
+    <dependency>
+      <groupId>io.github.vvalotto.softwarelimpio</groupId>
+      <artifactId>software-limpio-architectanalyst</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>

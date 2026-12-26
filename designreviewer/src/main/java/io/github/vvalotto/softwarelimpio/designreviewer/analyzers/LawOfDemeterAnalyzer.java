@@ -113,7 +113,7 @@ public final class LawOfDemeterAnalyzer implements DesignAnalyzer {
                         EFFORT_HOURS)
                 .say(
                         "'%s' recorre la estructura interna de otros objetos: %s."
-                                .formatted(Names.of(type, method), chain.text()));
+                                .formatted(type.nameOf(method), chain.text()));
     }
 
     private record Member(TypeModel owner, String type) {}

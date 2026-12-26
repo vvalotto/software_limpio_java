@@ -41,7 +41,7 @@ public final class LongMethodAnalyzer implements DesignAnalyzer {
                                     .say(
                                             "'%s' tiene %d líneas, con un máximo de %d."
                                                     .formatted(
-                                                            Names.of(type, method),
+                                                            type.nameOf(method),
                                                             method.lines(),
                                                             max)));
                 }

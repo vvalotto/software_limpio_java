@@ -60,6 +60,6 @@ public final class LongParameterListAnalyzer implements DesignAnalyzer {
                         (count - max) * EFFORT_PER_PARAMETER)
                 .say(
                         "'%s' recibe %d parámetros, con un máximo de %d."
-                                .formatted(Names.of(type, method), count, max));
+                                .formatted(type.nameOf(method), count, max));
     }
 }
