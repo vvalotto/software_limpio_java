@@ -12,7 +12,7 @@ El archivo [`defectos-esperados.csv`](defectos-esperados.csv) lista cada defecto
 
 El catálogo señala el defecto principal de cada caso. Un agente puede informar otros hallazgos en las mismas clases.
 
-Los umbrales citados en los motivos son los de la versión Python y se van a calibrar para Java.
+Los umbrales citados en los motivos son los de la versión Python. El ejemplo los fija en `softwarelimpio.toml` para que cada defecto quepa en una clase corta; los valores por defecto para Java son más amplios.
 
 Para compilarlo, desde la raíz del repositorio:
 

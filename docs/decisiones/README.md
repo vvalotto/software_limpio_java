@@ -10,5 +10,6 @@
 | [0006](0006-codeguard-completo.md) | Qué corre CodeGuard en cada commit |
 | [0007](0007-modelo-propio-del-codigo.md) | DesignReviewer trabaja sobre un modelo propio del código |
 | [0008](0008-spotbugs-en-designreviewer.md) | SpotBugs corre dentro de DesignReviewer y exige el proyecto compilado |
+| [0009](0009-limites-para-java.md) | Límites de DesignReviewer para Java |
 
 Cada decisión nueva se agrega en un archivo numerado con cuatro partes: fecha y estado, contexto, decisión y consecuencias.

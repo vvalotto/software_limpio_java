@@ -25,6 +25,9 @@ public final class SourceFiles {
      * <p>Cada patrón de exclusión se compara con cualquier tramo de la ruta relativa al destino:
      * {@code target} excluye esa carpeta a cualquier profundidad y {@code src/test}, ese par. Si el
      * destino es un archivo, se compara la ruta tal como se recibió.
+     *
+     * <p>{@code module-info.java} no se devuelve: no tiene tipos y PMD no entiende todas sus
+     * formas.
      */
     public static List<Path> collect(Collection<Path> targets, Collection<String> excludePatterns)
             throws IOException {
@@ -51,7 +54,7 @@ public final class SourceFiles {
                         @Override
                         public FileVisitResult visitFile(
                                 Path file, BasicFileAttributes attributes) {
-                            if (file.toString().endsWith(".java") && !isExcluded(file)) {
+                            if (isSource(file) && !isExcluded(file)) {
                                 files.add(file.normalize());
                             }
                             return FileVisitResult.CONTINUE;
@@ -66,6 +69,11 @@ public final class SourceFiles {
                     });
         }
         return List.copyOf(files);
+    }
+
+    private static boolean isSource(Path file) {
+        String name = file.getFileName().toString();
+        return name.endsWith(".java") && !name.equals("module-info.java");
     }
 
     /** Un archivo recibido como destino no pasa por sus carpetas, así que se revisan acá. */

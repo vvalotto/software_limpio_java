@@ -22,8 +22,7 @@ import java.util.stream.Stream;
  * Métodos que recorren la estructura interna de otros objetos (Ley de Demeter).
  *
  * <p>Sigue cada cadena por los tipos del proyecto. Por eso no cuentan los streams, los textos ni
- * nada de la biblioteca estándar, y tampoco los métodos que devuelven su mismo tipo, como los de un
- * builder.
+ * nada de la biblioteca estándar, y tampoco los builders.
  */
 public final class LawOfDemeterAnalyzer implements DesignAnalyzer {
 
@@ -66,11 +65,20 @@ public final class LawOfDemeterAnalyzer implements DesignAnalyzer {
                 return depth;
             }
             receiver = project.find(member.get().type(), member.get().owner());
-            if (!receiver.equals(Optional.of(current))) {
-                depth++;
+            if (receiver.filter(LawOfDemeterAnalyzer::isBuilder).isPresent()) {
+                return depth;
             }
+            depth++;
         }
         return depth;
+    }
+
+    /** Una clase con métodos que reciben algo y devuelven el mismo tipo, para encadenarlos. */
+    private static boolean isBuilder(TypeModel type) {
+        return type.kind() == TypeKind.CLASS
+                && type.methods().stream()
+                        .filter(method -> !method.isStatic() && !method.parameters().isEmpty())
+                        .anyMatch(method -> method.returnType().equals(type.name()));
     }
 
     private static Optional<Member> member(String step, TypeModel type, ProjectModel project) {

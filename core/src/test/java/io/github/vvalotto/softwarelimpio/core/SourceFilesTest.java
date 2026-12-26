@@ -20,6 +20,7 @@ class SourceFilesTest {
         for (String name :
                 List.of(
                         "src/main/A.java",
+                        "src/main/module-info.java",
                         "src/test/ATest.java",
                         "mod/target/B.java",
                         "src/main/targeting/C.java",

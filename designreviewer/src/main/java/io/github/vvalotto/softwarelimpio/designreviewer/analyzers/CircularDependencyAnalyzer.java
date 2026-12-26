@@ -14,7 +14,9 @@ import java.util.stream.Stream;
 /**
  * Pares de clases que dependen una de la otra, aunque estén en el mismo paquete.
  *
- * <p>Se informa en las dos. Los ciclos más largos, entre paquetes, son tarea de ArchitectAnalyst.
+ * <p>No cuenta que una interfaz ofrezca métodos para crear sus implementaciones, como {@code
+ * List.of}. Se informa en las dos. Los ciclos más largos, entre paquetes, son tarea de
+ * ArchitectAnalyst.
  */
 public final class CircularDependencyAnalyzer implements DesignAnalyzer {
 
@@ -31,6 +33,9 @@ public final class CircularDependencyAnalyzer implements DesignAnalyzer {
         for (TypeModel type : project.types()) {
             dependencies(type, project)
                     .filter(other -> dependencies(other, project).anyMatch(type::equals))
+                    .filter(other ->
+                            !implementsInterface(type, other, project)
+                                    && !implementsInterface(other, type, project))
                     .map(other -> finding(type, other))
                     .forEach(findings::add);
         }
@@ -41,6 +46,12 @@ public final class CircularDependencyAnalyzer implements DesignAnalyzer {
         return type.references().stream()
                 .sorted()
                 .flatMap(name -> project.find(name, type).stream());
+    }
+
+    private static boolean implementsInterface(
+            TypeModel type, TypeModel other, ProjectModel project) {
+        return type.interfaces().stream()
+                .anyMatch(name -> project.find(name, type).filter(other::equals).isPresent());
     }
 
     private Finding finding(TypeModel type, TypeModel other) {
