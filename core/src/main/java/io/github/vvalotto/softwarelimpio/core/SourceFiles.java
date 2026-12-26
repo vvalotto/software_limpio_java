@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.IntStream;
 
 /** Busca los archivos Java a analizar. */
 public final class SourceFiles {
@@ -22,7 +23,8 @@ public final class SourceFiles {
      * Devuelve los archivos {@code .java} de los destinos, sin repetidos y ordenados.
      *
      * <p>Cada patrón de exclusión se compara con cualquier tramo de la ruta relativa al destino:
-     * {@code target} excluye esa carpeta a cualquier profundidad y {@code src/test}, ese par.
+     * {@code target} excluye esa carpeta a cualquier profundidad y {@code src/test}, ese par. Si el
+     * destino es un archivo, se compara la ruta tal como se recibió.
      */
     public static List<Path> collect(Collection<Path> targets, Collection<String> excludePatterns)
             throws IOException {
@@ -56,11 +58,27 @@ public final class SourceFiles {
                         }
 
                         private boolean isExcluded(Path path) {
-                            Path relative = target.relativize(path);
-                            return excluded.stream().anyMatch(matcher -> matcher.matches(relative));
+                            if (path.equals(target)) {
+                                return isGivenFileExcluded(target, excluded);
+                            }
+                            return matches(target.relativize(path), excluded);
                         }
                     });
         }
         return List.copyOf(files);
+    }
+
+    /** Un archivo recibido como destino no pasa por sus carpetas, así que se revisan acá. */
+    private static boolean isGivenFileExcluded(Path target, List<PathMatcher> excluded) {
+        if (!Files.isRegularFile(target)) {
+            return false;
+        }
+        Path path = target.isAbsolute() ? target.getFileName() : target.normalize();
+        return IntStream.rangeClosed(1, path.getNameCount())
+                .anyMatch(length -> matches(path.subpath(0, length), excluded));
+    }
+
+    private static boolean matches(Path path, List<PathMatcher> excluded) {
+        return excluded.stream().anyMatch(matcher -> matcher.matches(path));
     }
 }

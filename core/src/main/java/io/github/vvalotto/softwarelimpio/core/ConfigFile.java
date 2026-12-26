@@ -20,9 +20,14 @@ public final class ConfigFile {
 
     /** Busca el archivo en la carpeta dada y en las que la contienen. */
     public static Optional<Path> findFrom(Path start) {
+        return findFrom(start, NAME);
+    }
+
+    /** Busca un archivo por su nombre en la carpeta dada y en las que la contienen. */
+    public static Optional<Path> findFrom(Path start, String name) {
         Path directory = start.toAbsolutePath().normalize();
         while (directory != null) {
-            Path candidate = directory.resolve(NAME);
+            Path candidate = directory.resolve(name);
             if (Files.isRegularFile(candidate)) {
                 return Optional.of(candidate);
             }

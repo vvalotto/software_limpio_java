@@ -10,6 +10,7 @@ import java.util.List;
  * @param checksRun verificaciones ejecutadas
  * @param checksSkipped verificaciones disponibles que no se ejecutaron
  * @param findings hallazgos, en orden de lectura
+ * @param known hallazgos que no se informan porque están en la línea de base
  * @param failures lo que no se pudo analizar
  * @param elapsed duración de la corrida
  */
@@ -18,6 +19,7 @@ public record AnalysisReport(
         List<String> checksRun,
         List<String> checksSkipped,
         List<Finding> findings,
+        int known,
         List<AnalysisFailure> failures,
         Duration elapsed) {
 
@@ -26,6 +28,19 @@ public record AnalysisReport(
         checksSkipped = List.copyOf(checksSkipped);
         findings = findings.stream().sorted(Finding.READING_ORDER).toList();
         failures = List.copyOf(failures);
+    }
+
+    /** Devuelve el mismo reporte sin los hallazgos de la línea de base. */
+    public AnalysisReport withoutKnown(Baseline baseline) {
+        List<Finding> fresh = baseline.fresh(findings);
+        return new AnalysisReport(
+                totalFiles,
+                checksRun,
+                checksSkipped,
+                fresh,
+                findings.size() - fresh.size(),
+                failures,
+                elapsed);
     }
 
     /** Indica si se pudo analizar todo lo pedido. */

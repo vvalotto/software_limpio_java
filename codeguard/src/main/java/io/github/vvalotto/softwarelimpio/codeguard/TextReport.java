@@ -6,6 +6,7 @@ import io.github.vvalotto.softwarelimpio.core.Finding;
 import io.github.vvalotto.softwarelimpio.core.Severity;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -50,6 +51,12 @@ final class TextReport {
                         report.withSeverity(Severity.ERROR).size(),
                         report.withSeverity(Severity.WARNING).size(),
                         report.elapsed().toMillis() / 1000.0));
+        if (report.known() > 0) {
+            text.append(
+                    String.format(
+                            "No se muestran %d hallazgos que ya estaban en la línea de base%n",
+                            report.known()));
+        }
         text.append("Verificaciones ejecutadas: ").append(names(report.checksRun()));
         if (!report.checksSkipped().isEmpty()) {
             text.append(". Omitidas: ").append(names(report.checksSkipped()));
@@ -57,7 +64,7 @@ final class TextReport {
         return text.append(System.lineSeparator()).toString();
     }
 
-    private static String names(java.util.List<String> checks) {
+    private static String names(List<String> checks) {
         return checks.isEmpty() ? "ninguna" : String.join(", ", checks);
     }
 

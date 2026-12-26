@@ -2,7 +2,8 @@
 <!DOCTYPE module PUBLIC
     "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
     "https://checkstyle.org/dtds/configuration_1_3.dtd">
-<!-- Convenciones básicas de Java. No incluye indentación ni imports, que se tratan aparte. -->
+<!-- Convenciones básicas de Java y Javadoc de la API pública.
+     No incluye indentación ni imports, que se tratan aparte. -->
 <module name="Checker">
   <property name="localeLanguage" value="es"/>
   <property name="charset" value="UTF-8"/>
@@ -40,6 +41,17 @@
       <property name="allowEmptyLambdas" value="true"/>
       <property name="allowEmptyLoops" value="true"/>
       <property name="allowEmptyCatches" value="true"/>
+    </module>
+    <!-- No lo necesitan los constructores, getters, setters, métodos con @Override ni pruebas. -->
+    <module name="MissingJavadocType">
+      <property name="scope" value="public"/>
+    </module>
+    <module name="MissingJavadocMethod">
+      <property name="tokens" value="METHOD_DEF, ANNOTATION_FIELD_DEF"/>
+      <property name="scope" value="public"/>
+      <property name="allowMissingPropertyJavadoc" value="true"/>
+      <property name="allowedAnnotations" value="Override, Test, ParameterizedTest, RepeatedTest,
+          BeforeEach, AfterEach, BeforeAll, AfterAll, Before, After, BeforeClass, AfterClass"/>
     </module>
   </module>
 </module>

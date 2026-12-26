@@ -99,6 +99,7 @@ public final class CodeGuard {
                 findings.stream()
                         .map(finding -> finding.withFile(requested.apply(finding.file())))
                         .toList(),
+                0,
                 failures.stream()
                         .map(failure -> failure.withFile(failure.file().map(requested)))
                         .toList(),
@@ -125,7 +126,7 @@ public final class CodeGuard {
                         new Step(
                                 engine,
                                 engine.checks().stream()
-                                        .filter(check -> config.isEnabled(check.id()))
+                                        .filter(config::isEnabled)
                                         .filter(check ->
                                                 type != AnalysisType.PRE_COMMIT
                                                         || check.priority()

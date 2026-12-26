@@ -31,7 +31,8 @@ class CodeGuardTest {
     @Test
     void skipsDisabledChecks() {
         CodeGuardConfig config =
-                new CodeGuardConfig(10, 100, List.of(), Map.of("e1", false), Set.of());
+                new CodeGuardConfig(
+                        10, 15, 100, List.of(), List.of(), Map.of("e1", false), Set.of());
 
         AnalysisReport report =
                 run(new CodeGuard(config, List.of(engine("e", 1, 2))), AnalysisType.FULL);

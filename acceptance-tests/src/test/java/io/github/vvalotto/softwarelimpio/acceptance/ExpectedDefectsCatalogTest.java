@@ -65,6 +65,10 @@ class ExpectedDefectsCatalogTest {
                                     "abstractness",
                                     "coverage"));
 
+    static Set<String> plannedChecks(String agent) {
+        return PLANNED_CHECKS.get(agent);
+    }
+
     static List<ExpectedDefect> catalog() throws IOException {
         return Files.readAllLines(SAMPLE.resolve("defectos-esperados.csv")).stream()
                 .skip(1)

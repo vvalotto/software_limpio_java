@@ -17,20 +17,25 @@ import java.util.TreeSet;
  * Configuración de CodeGuard, tomada de la sección {@code [codeguard]}.
  *
  * @param maxCyclomaticComplexity complejidad máxima aceptada por método
+ * @param maxCognitiveComplexity complejidad cognitiva máxima aceptada por método
  * @param maxLineLength largo máximo de línea
  * @param excludePatterns rutas que no se analizan
+ * @param spellingIgnoreWords palabras que la revisión ortográfica acepta
  * @param checks verificaciones activadas o desactivadas explícitamente
  * @param unknownKeys claves que no se reconocieron
  */
 public record CodeGuardConfig(
         int maxCyclomaticComplexity,
+        int maxCognitiveComplexity,
         int maxLineLength,
         List<String> excludePatterns,
+        List<String> spellingIgnoreWords,
         Map<String, Boolean> checks,
         Set<String> unknownKeys) {
 
     public CodeGuardConfig {
         excludePatterns = List.copyOf(excludePatterns);
+        spellingIgnoreWords = List.copyOf(spellingIgnoreWords);
         checks = Map.copyOf(checks);
         unknownKeys = Set.copyOf(unknownKeys);
     }
@@ -39,8 +44,10 @@ public record CodeGuardConfig(
     public static CodeGuardConfig defaults() {
         return new CodeGuardConfig(
                 10,
+                15,
                 100,
                 List.of("target", "build", ".git", "generated-sources"),
+                List.of(),
                 Map.of(),
                 Set.of());
     }
@@ -50,8 +57,10 @@ public record CodeGuardConfig(
         JsonNode section = ConfigFile.readSection(file, "codeguard");
         CodeGuardConfig defaults = defaults();
         int complexity = defaults.maxCyclomaticComplexity();
+        int cognitive = defaults.maxCognitiveComplexity();
         int lineLength = defaults.maxLineLength();
         List<String> exclude = defaults.excludePatterns();
+        List<String> ignoreWords = defaults.spellingIgnoreWords();
         Map<String, Boolean> checks = new HashMap<>();
         Set<String> unknown = new TreeSet<>();
 
@@ -60,8 +69,10 @@ public record CodeGuardConfig(
             JsonNode value = entry.getValue();
             switch (key) {
                 case "max_cyclomatic_complexity" -> complexity = positiveInt(key, value);
+                case "max_cognitive_complexity" -> cognitive = positiveInt(key, value);
                 case "max_line_length" -> lineLength = positiveInt(key, value);
                 case "exclude_patterns" -> exclude = strings(key, value);
+                case "spelling_ignore_words" -> ignoreWords = strings(key, value);
                 case "checks" ->
                         value.properties()
                                 .forEach(check ->
@@ -73,12 +84,13 @@ public record CodeGuardConfig(
                 default -> unknown.add(key);
             }
         }
-        return new CodeGuardConfig(complexity, lineLength, exclude, checks, unknown);
+        return new CodeGuardConfig(
+                complexity, cognitive, lineLength, exclude, ignoreWords, checks, unknown);
     }
 
-    /** Indica si una verificación está habilitada; por defecto lo están todas. */
-    public boolean isEnabled(String check) {
-        return checks.getOrDefault(check, true);
+    /** Indica si una verificación está habilitada, sea por la configuración o por defecto. */
+    public boolean isEnabled(CheckInfo check) {
+        return checks.getOrDefault(check.id(), check.enabledByDefault());
     }
 
     private static int positiveInt(String key, JsonNode value) {

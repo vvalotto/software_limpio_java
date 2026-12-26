@@ -42,4 +42,11 @@ class SourceFilesTest {
 
         assertEquals(List.of(file), SourceFiles.collect(List.of(file, file), List.of("target")));
     }
+
+    @Test
+    void excludesSingleFilesByTheirPathAsGiven() throws IOException {
+        Path relative = Path.of("").toAbsolutePath().relativize(root.resolve("mod/target/B.java"));
+
+        assertEquals(List.of(), SourceFiles.collect(List.of(relative), List.of("target")));
+    }
 }
