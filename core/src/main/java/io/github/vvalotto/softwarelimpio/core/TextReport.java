@@ -1,9 +1,4 @@
-package io.github.vvalotto.softwarelimpio.codeguard;
-
-import io.github.vvalotto.softwarelimpio.core.AnalysisFailure;
-import io.github.vvalotto.softwarelimpio.core.AnalysisReport;
-import io.github.vvalotto.softwarelimpio.core.Finding;
-import io.github.vvalotto.softwarelimpio.core.Severity;
+package io.github.vvalotto.softwarelimpio.core;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -11,12 +6,14 @@ import java.util.Locale;
 import java.util.Objects;
 
 /** Reporte para leer en la terminal. */
-final class TextReport {
+public final class TextReport {
 
     private TextReport() {}
 
-    static String render(AnalysisReport report) {
+    /** Convierte el reporte a texto; {@code agent} es el nombre que lo encabeza. */
+    public static String render(String agent, AnalysisReport report) {
         StringBuilder text = new StringBuilder();
+        int criticals = report.withSeverity(Severity.CRITICAL).size();
         Path current = null;
         for (Finding finding : report.findings()) {
             if (!Objects.equals(current, finding.file())) {
@@ -31,6 +28,9 @@ final class TextReport {
                             name(finding.severity()),
                             finding.message(),
                             finding.check()));
+            if (finding.details().get("suggestion") instanceof String suggestion) {
+                text.append(String.format("                  %s%n", suggestion));
+            }
         }
         if (!report.isComplete()) {
             text.append(String.format("%nANÁLISIS INCOMPLETO. No se pudo analizar:%n"));
@@ -46,9 +46,11 @@ final class TextReport {
         text.append(
                 String.format(
                         Locale.ROOT,
-                        "%nCodeGuard: %d archivos, %d errores, %d advertencias en %.1f s%n",
+                        "%n%s: %d archivos, %d %s, %d advertencias en %.1f s%n",
+                        agent,
                         report.totalFiles(),
-                        report.withSeverity(Severity.ERROR).size(),
+                        criticals > 0 ? criticals : report.withSeverity(Severity.ERROR).size(),
+                        criticals > 0 ? "críticos" : "errores",
                         report.withSeverity(Severity.WARNING).size(),
                         report.elapsed().toMillis() / 1000.0));
         if (report.known() > 0) {

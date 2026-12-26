@@ -1,0 +1,85 @@
+package io.github.vvalotto.softwarelimpio.designreviewer;
+
+import io.github.vvalotto.softwarelimpio.core.AnalysisReport;
+import io.github.vvalotto.softwarelimpio.core.Severity;
+import io.github.vvalotto.softwarelimpio.core.SourceFiles;
+import io.github.vvalotto.softwarelimpio.core.TextReport;
+import io.github.vvalotto.softwarelimpio.core.cli.CommonOptions;
+
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Mixin;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.concurrent.Callable;
+
+/** Comando {@code designreviewer}. */
+@Command(
+        name = "designreviewer",
+        mixinStandardHelpOptions = true,
+        version = "DesignReviewer para Java 0.1.0",
+        description =
+                "Revisa el diseño de código Java. Por ahora solo avisa: el bloqueo se activa cuando"
+                        + " los límites estén calibrados.",
+        exitCodeListHeading = "%nCódigos de salida:%n",
+        exitCodeList = {
+            "0:El análisis se completó, haya o no hallazgos.",
+            "2:Los argumentos o la configuración no son válidos.",
+            "3:El análisis quedó incompleto: el resultado no alcanza para aprobar."
+        })
+public final class DesignReviewerCommand implements Callable<Integer> {
+
+    /** Código de salida de un análisis que no pudo revisar todo. */
+    static final int INCOMPLETE = 3;
+
+    @Mixin private CommonOptions options;
+
+    /** Punto de entrada. */
+    public static void main(String[] args) {
+        System.exit(CommonOptions.onTerminal(commandLine()).execute(args));
+    }
+
+    static CommandLine commandLine() {
+        return new CommandLine(new DesignReviewerCommand())
+                .setExecutionExceptionHandler((exception, command, parsed) -> {
+                    command.getErr().println("El análisis falló: " + exception);
+                    return INCOMPLETE;
+                });
+    }
+
+    @Override
+    public Integer call() throws IOException {
+        options.validate();
+        DesignReviewerConfig config =
+                options.loadConfig(DesignReviewerConfig::load, DesignReviewerConfig.defaults());
+        DesignReviewer reviewer = new DesignReviewer(config);
+        options.warnAboutUnknownKeys(
+                config.unknownKeys(), config.checks(), reviewer.availableChecks());
+
+        List<Path> files = SourceFiles.collect(options.targets(), config.excludePatterns());
+        AnalysisReport report = reviewer.run(files);
+        if (options.updatesBaseline()) {
+            options.saveBaseline(report);
+            return CommandLine.ExitCode.OK;
+        }
+        print(options.withoutKnown(report));
+        return report.isComplete() ? CommandLine.ExitCode.OK : INCOMPLETE;
+    }
+
+    private void print(AnalysisReport report) {
+        PrintWriter out = options.out();
+        if (options.isJson()) {
+            out.println(DesignJson.render(report, LocalDateTime.now()));
+        } else {
+            out.print(TextReport.render("DesignReviewer", report));
+            if (!report.withSeverity(Severity.CRITICAL).isEmpty()) {
+                out.println("Modo aviso: los hallazgos críticos todavía no bloquean.");
+            }
+        }
+        out.flush();
+    }
+}

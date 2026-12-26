@@ -1,0 +1,5 @@
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.CohesionAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.ConcreteDependencyAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.CouplingAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.FatInterfaceAnalyzer
+io.github.vvalotto.softwarelimpio.designreviewer.analyzers.RefusedBequestAnalyzer

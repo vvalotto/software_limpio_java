@@ -67,6 +67,11 @@
         <version>${project.version}</version>
       </dependency>
       <dependency>
+        <groupId>io.github.vvalotto.softwarelimpio</groupId>
+        <artifactId>software-limpio-designreviewer</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
         <groupId>net.sourceforge.pmd</groupId>
         <artifactId>pmd-java</artifactId>
         <version>${pmd.version}</version>

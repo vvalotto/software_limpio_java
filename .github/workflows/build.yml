@@ -28,3 +28,5 @@ jobs:
         run: ./mvnw --batch-mode --no-transfer-progress -f examples/sample-project/pom.xml verify
       - name: Ejecutar CodeGuard sobre el proyecto de ejemplo
         run: java -jar codeguard/target/codeguard.jar --analysis-type full examples/sample-project/src/main
+      - name: Ejecutar DesignReviewer sobre el proyecto de ejemplo
+        run: java -jar designreviewer/target/designreviewer.jar examples/sample-project/src/main
