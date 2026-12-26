@@ -63,17 +63,26 @@ class ArchitectAnalystTest {
 
     @Test
     void valuesOnTheLimitAreAccepted() throws IOException {
-        project.type("p.a", "A", "public class A {}").type("p.b", "B", "class B { p.a.A a; }");
+        project.type("p.a", "A", "public class A {}")
+                .type("p.b", "B", "public class B { p.a.A a; }")
+                .type("p.c", "C", "class C { p.b.B b; }");
 
-        assertEquals(
-                Severity.INFO,
-                only(run("max_distance_warning = 1\nmax_distance_critical = 1"), "D", "p.a")
-                        .severity());
+        assertEquals(Severity.CRITICAL, only(run(""), "D", "p.a").severity());
         assertEquals(
                 Severity.WARNING, only(run("max_distance_critical = 1"), "D", "p.a").severity());
-        assertEquals(Severity.CRITICAL, only(run(""), "D", "p.a").severity());
-        assertEquals(Severity.INFO, only(run("max_instability = 1"), "I", "p.b").severity());
-        assertEquals(Severity.WARNING, only(run(""), "I", "p.b").severity());
+        assertEquals(Severity.INFO, only(run(""), "D", "p.b").severity());
+        assertEquals(Severity.INFO, only(run("max_instability = 0.5"), "I", "p.b").severity());
+        assertEquals(Severity.WARNING, only(run("max_instability = 0.4"), "I", "p.b").severity());
+    }
+
+    @Test
+    void anUnusedPackageIsAllowedToBeUnstable() throws IOException {
+        project.type("p.a", "A", "public class A {}").type("p.b", "B", "class B { p.a.A a; }");
+
+        MetricResult result = only(run(""), "I", "p.b");
+
+        assertEquals(1.0, result.value().getAsDouble());
+        assertEquals(Severity.INFO, result.severity());
     }
 
     @Test

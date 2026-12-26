@@ -29,7 +29,7 @@ architectanalyst;dependency_cycles;src/main/java/com/ejemplo/clinica/arquitectur
 architectanalyst;distance;src/main/java/com/ejemplo/clinica/arquitectura/comun/Texto.java;class Texto;Paquete comun: concreto y muy usado (A = 0, I = 0, D = 1). Cambiarlo afecta a todos.
 architectanalyst;coupling;src/main/java/com/ejemplo/clinica/arquitectura/comun/Texto.java;class Texto;Métrica informativa: el paquete comun tiene Ca = 4 y Ce = 0.
 architectanalyst;abstractness;src/main/java/com/ejemplo/clinica/arquitectura/contratos/Notificador.java;interface Notificador;Métrica informativa: el paquete contratos es totalmente abstracto (A = 1).
-architectanalyst;instability;src/main/java/com/ejemplo/clinica/arquitectura/aplicacion/AplicacionClinica.java;class AplicacionClinica;Paquete aplicacion: solo tiene dependencias salientes (I = 1), por encima de 0,8.
+architectanalyst;instability;src/main/java/com/ejemplo/clinica/arquitectura/aplicacion/AplicacionClinica.java;class AplicacionClinica;Paquete aplicacion: usa cuatro paquetes y otro depende de él (I = 0,8), por encima de 0,7.
 architectanalyst;relational_cohesion;src/main/java/com/ejemplo/clinica/arquitectura/varios/Moneda.java;class Moneda;Paquete varios: tres clases que no se usan entre sí (H = 0,33), por debajo de 1,5.
 architectanalyst;god_package;src/main/java/com/ejemplo/clinica/arquitectura/catalogo/Hemograma.java;record Hemograma;Paquete catalogo: 21 tipos, por encima de 20.
 architectanalyst;coverage;src/test/java/com/ejemplo/clinica/codigo/ClasificadorDeEdadTest.java;class ClasificadorDeEdadTest;Es la única prueba del proyecto: la cobertura queda muy por debajo del 80 %.

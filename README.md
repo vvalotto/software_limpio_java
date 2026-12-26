@@ -175,7 +175,7 @@ El JAR queda en `architectanalyst/target/architectanalyst.jar`.
 | `dependency_cycles` | Paquetes que dependen unos de otros en círculo | Crítico |
 | `layer_violations` | Clases que usan una capa prohibida para la suya. Solo si se declaran las capas | Crítico |
 | `distance` | D: distancia al equilibrio entre abstracción y estabilidad | Aviso, o crítico si pasa el segundo límite |
-| `instability` | I: parte de las relaciones de un paquete que son hacia afuera | Aviso |
+| `instability` | I: parte de las relaciones de un paquete que son hacia afuera | Aviso, si otro paquete lo usa |
 | `relational_cohesion` | H: relaciones entre los tipos de un paquete | Aviso |
 | `god_package` | Paquetes con demasiados tipos o de los que dependen demasiados otros | Aviso |
 | `coverage` | Líneas cubiertas por las pruebas, según el reporte XML de JaCoCo | Aviso |
@@ -201,15 +201,15 @@ Cada corrida completa se guarda en `.quality_control/architecture.jsonl`, junto 
 
 ### Configuración
 
-Estos son los valores por defecto:
+Estos son los valores por defecto, elegidos midiendo tres proyectos Java ([decisión 0013](docs/decisiones/0013-limites-de-arquitectura.md)):
 
 ```toml
 [architectanalyst]
 max_instability = 0.8
-max_distance_warning = 0.3
-max_distance_critical = 0.5
-min_relational_cohesion = 1.5
-max_package_classes = 20
+max_distance_warning = 0.5
+max_distance_critical = 0.7
+min_relational_cohesion = 1
+max_package_classes = 30
 max_package_ca = 10
 min_coverage = 80
 history_path = ".quality_control/architecture.jsonl"
